@@ -1,0 +1,37 @@
+Each data type has a natural alignment requirement, determined by the CPU architecture.
+each variable should have address multiple of alignment
+along with structure members, structure type variables will also have natural alignment
+alignment requirements for every structure. It will be as that of the largest member of the structure. 
+
+typedef struct structc_tag {
+    char c;                                        Size of struct is 24 bytes (1+(7)+8+4+(4))
+    double d;                                                                     
+    int s;
+} structc_t;
+
+How to Reduce Structure Padding?
+=>The programmer should declare the structure members in their increasing/decreasing order of size
+
+#False Sharing
+Both threads constantly invalidate each other's cache lines even though they're accessing different data. 
+
+// BAD: counter_a and counter_b share a cache line
+struct Counters {
+    int counter_a;   // Thread 1 writes this
+    int counter_b;   // Thread 2 writes this
+};
+
+Thread 1 (Core 0) writes counter_a:
+  → Core 0's L1 cache: cache line [counter_a, counter_b] marked MODIFIED
+  → Core 1's copy: invalidated (MESI protocol)
+
+Thread 2 (Core 1) writes counter_b:
+  → Core 1 must fetch the cache line from Core 0's L1/L2
+  → Core 0's copy: invalidated
+  → This round-trip takes ~40-100 ns (NUMA) or ~10-30 ns (same socket)
+
+// FIX
+struct Counters {
+    alignas(64) int counter_a;   // starts at cache-line boundary
+    alignas(64) int counter_b;   // starts at next cache-line boundary
+};

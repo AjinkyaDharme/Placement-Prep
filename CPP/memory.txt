@@ -1,0 +1,28 @@
+# byte-addressable===>Each individual byte in memory has its own unique address.
+So if a system has 32-bit address space & Byte-addressable memory then it can address:(2^32)bytes of memory=4GB
+
+Data is stored in Little Endian format
+# word addressable 
+Address 1000 refers to bytes 0–3
+Address 1001 refers to bytes 4–7
+Address 1002 refers to bytes 8–11
+
+int x = 100;
+char* p = (char*)&x;
+
+default type of &x is int* as it points to integer
+when converted to (char*) we can read one byte at a time using p,p+1,p+2,p+3
+
+#Memory Bank
+Instead of having one huge memory array, RAM is divided into banks to increase throughput.
+Multiple banks allow several memory operations to happen in parallel.
+Physical Organization
+32 bit system has 4 banks, 64 bit has 8 banks
+Bank 3        Bank 2        Bank 1        Bank 0
+------        ------        ------        ------
+0x0003        0x0002        0x0001        0x0000
+0x0007        0x0006        0x0005        0x0004
+0x000B        0x000A        0x0009        0x0008
+0x000F        0x000E        0x000D        0x000C
+0x0013        0x0012        0x0011        0x0010
+0x0017        0x0016        0x0015        0x0014
