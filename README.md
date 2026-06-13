@@ -1,21 +1,14 @@
 # Placement-Prep
 
-## Progress
+## CP Practice
+
+## CS Theory
 
 ### C++
-- [ ] Basics
-- [ ] OOP
-- [ ] STL
 
 ### OS
-- [ ] Processes
-- [ ] Threads
-- [ ] Scheduling
-
-### DBMS
-- [ ] SQL
-- [ ] Normalization
 
 ### CN
-- [ ] TCP/IP
-- [ ] Routing
+
+### DBMS
+
