@@ -20,7 +20,8 @@
 | Problem | Approach / Notes |
 |---------|-----------------|
 | [Water Tanks](https://atcoder.jp/contests/abc359/tasks/abc359_e) | Use of pge and dp to store time of pge |
-
+| [(subset sum = K) with Add and Erase](https://atcoder.jp/contests/abc321/tasks/abc321_f) | subset sum=K using 1D dp; can easily maintain add dp[t]=(dp[t]+dp[t-x]) & delete dp[t]=(dp[t]-dp[t-x]) IMP(add g[s]=f[s]+f[s−x]  delete f[s]=g[s]−f[s−x] use this to determine backward or forward iteration f(old) g(new))|
+| [Count Arithmetic Subsequences](https://atcoder.jp/contests/abc362/tasks/abc362_e) | use dp[i][j][len] and iterate i from backward as we require future smaller length for computing current larger length ; O(n^4) solution |
 ---
 
 ## Leetcode
@@ -44,7 +45,7 @@
 
 | Problem | Rating | Approach / Notes |
 |---------|--------|-----------------|
-| [Template](https://codeforces.com/problemset) | - | *Add your first problem here* |
+| [B. Mike and Feet](https://codeforces.com/contest/547/problem/B) | - | Contribution of each element to a window; efficient updates on smaller windows containing that ele using ans[len]=max(ans[len],ans[len+1]) |
 
 ---
 

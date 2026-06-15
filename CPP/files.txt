@@ -1,0 +1,4 @@
+the compiler compiles each file individually. It does not know about the contents of other code files, 
+or remember anything it has seen from previously compiled code files
+
+doing so compiles in this case, #including .cpp files increases the risk of naming conflicts 
