@@ -38,7 +38,9 @@
 | Problem | Approach / Notes |
 |---------|-----------------|
 | [Advertisement](https://cses.fi/problemset/task/1142/) | Maximal rectangle using pse and nse |
-
+| [Book Shop](https://cses.fi/problemset/task/1158/) | dp[i][x]=max(dp[i+1][x],page[i]+dp[i+1][x-price[i]]) ; need to optimze to 1D dp[x]=max(dp[x],page[i]+dp[x-price[i]]) |
+| [Money Sums](https://cses.fi/problemset/task/1745) | if(x+v[i]<=sum && dp[x])dp[x+v[i]]=1; |
+| [Two Sets II](https://cses.fi/problemset/task/1093/) | subset sum=k ; reverse iterationf for 1D dp to avoid overcounting; can do forward iteration if used 2D dp;  inverse modulo 2=(ans*500000004)%P |
 ---
 
 ## Codeforces
