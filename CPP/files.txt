@@ -1,4 +1,68 @@
+ODR can result in linker error if violated
+
+
 the compiler compiles each file individually. It does not know about the contents of other code files, 
 or remember anything it has seen from previously compiled code files
 
 doing so compiles in this case, #including .cpp files increases the risk of naming conflicts 
+
+Same function name in different scopes/namespaces is allowed
+Nested function definitions are not allowed in C++/need to use lambda
+
+#include <iostream>
+void greet() {
+    std::cout << "Global greet\n";
+}
+int main() {
+    auto greet = []() {               // Lambda func
+        std::cout << "Local greet\n";
+    };
+    greet();      // Calls local lambda
+    ::greet();    // Calls global function
+}
+
+
+Namespaces may only contain declarations and definitions (e.g. variables and functions). 
+Executable statements are not allowed unless they are part of a definition (e.g. within a function).
+
+#include <iostream> // imports the declaration of std::cout into the global scope
+
+// All of the following statements are part of the global namespace
+
+void foo();    // okay: function forward declaration
+int x;         // compiles but strongly discouraged: non-const global variable definition (without initializer)
+int y { 5 };   // compiles but strongly discouraged: non-const global variable definition (with initializer)
+x = 5;         // compile error: executable statements are not allowed in namespaces
+
+int main()     // okay: function definition
+{
+    return 0;
+}
+void koo();    // okay: A function forward declaration
+
+
+
+The conditional compilation preprocessor directives allow you to 
+specify under what conditions something will or won’t compile
+#include <iostream>
+int main()
+{
+    std::cout << "Joe\n";
+
+#if 0 // Don't compile anything starting here
+    std::cout << "Bob\n";
+    std::cout << "Steve\n";
+#endif // until this point
+
+    return 0;
+}
+
+macro substitution does not occur when a macro identifier is used within another preprocessor command.
+#define FOO 9 // Here's a macro substitution
+
+#ifdef FOO // This FOO does not get replaced with 9 because it’s part of another preprocessor directive
+    std::cout << FOO << '\n'; // This FOO gets replaced with 9 because it's part of the normal code
+#endif
+
+preprocessor doesn’t understand C++ concepts like functions. 
+functions can’t differ by only a return type gives compiler error
