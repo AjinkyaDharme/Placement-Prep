@@ -1,0 +1,103 @@
+Local variable are uninitialised by default while global variables to 0
+
+#Internal Linkage
+An identifier with internal linkage can be seen and used within the single file it's declared in 
+but it is not visible to other files. This means the same name, used with internal linkage in two different files, 
+refers to two completely separate, independent things.
+
+static int g_x{ 1 }; // internal — only visible within this one file
+const int g_y { 2 };     // internal linkage automatically (no static needed)
+constexpr int g_z { 3 }; // internal linkage automatically
+static int add(int x, int y) { return x + y; } // only usable within this file
+
+#External Linkage
+An identifier with external linkage can be seen and used both in the file where it's defined, 
+and in other files (via a forward declaration).
+
+int g_x { 1 }; // has external linkage automatically — no keyword needed
+
+// a.cpp
+int g_x { 2 }; // definition, external by default
+// main.cpp
+extern int g_x; // forward declaration — "g_x is defined SOMEWHERE ELSE"
+int main() { std::cout << g_x; } // prints 2, using a.cpp's actual g_x
+
+Definition---->  extern const int g_y { 2 }; // defines a const global, WITH external linkage
+Declaration--->  extern int g_y; // forward declaration only
+
+constexpr can't be forward-declared
+Because the compiler needs to actually know the value of a constexpr at compile time 
+and it can't see that value if the real definition is off in some other file the compiler hasn't looked at yet.
+
+
+Inline functions are allowed to have identical definitions in multiple files, 
+and the linker will just quietly merge them into one.
+Requirements:
+The compiler must be able to see the full definition (not just a forward declaration) in every file that uses it.
+Every definition of that inline function, across every file, must be identical or you get undefined behavior.
+
+Some things are automatically inline (you don't need the keyword)
+Functions defined inside a class/struct/union body
+constexpr/consteval functions
+Function template instantiations
+
+
+Sharing Global Constants Across Multiple Files (Using Inline Variables)
+
+// constants.h
+#ifndef CONSTANTS_H
+#define CONSTANTS_H
+namespace constants
+{
+    constexpr double pi { 3.14159 };
+    constexpr double avogadro { 6.0221413e23 };
+    constexpr double myGravity { 9.2 };
+}
+#endif
+Non-inline constexpr variables have internal linkage by default. 
+So when this header gets #included into multiple .cpp files, each file quietly gets its own private copy of the variables
+
+
+// constants.h
+namespace constants
+{
+    inline constexpr double pi { 3.14159 }; // now inline!
+    inline constexpr double avogadro { 6.0221413e23 };
+    inline constexpr double myGravity { 9.2 };
+}
+because these are inline they're allowed to have identical definitions across multiple files (no ODR violation) 
+but instead of each file getting a wasteful separate copy, the linker treats them as truly one shared instance, visible to and used by every file.
+
+
+
+#Static Local Variables
+void incrementAndPrint()
+{
+    static int s_value{ 1 }; // created ONCE, the very first time this runs
+    ++s_value;
+    std::cout << s_value << '\n';
+} // s_value is NOT destroyed here — it survives between calls!
+Calling this 3 times prints: 2, 3, 4 
+uninitialized one is zero-initialized by default
+
+
+
+// globals.h
+int g_x = 10;   // ❌ Don't do this
+If you include this header in multiple .cpp files:
+// a.cpp
+#include "globals.h"
+// b.cpp
+#include "globals.h"
+each .cpp gets its own definition of g_x, causing a linker error.
+
+SOLUTION before C++17-->
+// globals.h
+extern int g_x;
+// globals.cpp
+int g_x = 10;
+
+SOLUTION after C++17-->
+// globals.h
+inline int g_x = 10;
+Now every translation unit can include the header, and the linker merges all identical definitions into a single global variable.

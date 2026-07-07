@@ -9,6 +9,7 @@ Constant function parameters.
 Constant objects whose initializers are non-constants or runtime constants.
 return value of function isn't known until runtime
 
+const/constexpr variables must be initialized:
 constexpr variables require an initializer that can be evaluated at compile-time
 int main(){
     constexpr int x { expr }; // Because variable x is constexpr, expr must be evaluatable at compile-time
@@ -77,3 +78,29 @@ const double f { 1.2 };      // f is not usable in constant expressions (not a c
 
 const int x { 3 + 4 }; // constant expression 3 + 4 must be evaluated at compile-time
 int y { 3 + 4 };       // constant expression 3 + 4 may be evaluated at compile-time or runtime
+
+
+const doesn't guarantee a compile-time constant
+int x;
+cin >> x;
+const int a = x;  // allowed
+constexpr int a = x; //error
+
+
+For variables:
+const means that the value of an object cannot be changed after initialization. 
+The value of the initializer may be known at compile-time or runtime. 
+The const object can be evaluated at runtime.
+
+constexpr means that the object can be used in a constant expression. 
+The value of the initializer must be known at compile-time. 
+The constexpr object can be evaluated at runtime or compile-time.
+
+
+const function parameters are treated as runtime constants (even when the supplied argument is a compile-time constant).
+Function parameters cannot be declared as constexpr, since their initialization value isn’t determined until runtime.
+
+
+ a constexpr function may be evaluated at either compile-time (if eligible) or runtime. 
+ To be eligible for compile-time execution, all arguments must be constant expressions.
+ 

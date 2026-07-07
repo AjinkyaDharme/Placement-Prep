@@ -28,7 +28,6 @@ Executable statements are not allowed unless they are part of a definition (e.g.
 #include <iostream> // imports the declaration of std::cout into the global scope
 
 // All of the following statements are part of the global namespace
-
 void foo();    // okay: function forward declaration
 int x;         // compiles but strongly discouraged: non-const global variable definition (without initializer)
 int y { 5 };   // compiles but strongly discouraged: non-const global variable definition (with initializer)
@@ -66,3 +65,18 @@ macro substitution does not occur when a macro identifier is used within another
 
 preprocessor doesn’t understand C++ concepts like functions. 
 functions can’t differ by only a return type gives compiler error
+
+
+void print() { std::cout << " there\n"; } // global print()
+namespace Foo
+{
+    void print() { std::cout << "Hello"; } // Foo's print()
+
+    void printHelloThere()
+    {
+        print();   // calls Foo::print() (we're inside Foo already)
+        ::print(); // explicitly calls the GLOBAL print()
+    }
+}
+If you use an identifier with no explicit :: qualifier, the compiler first checks the current namespace. 
+If nothing matches, it checks each containing namespace outward, checking the global namespace last.
