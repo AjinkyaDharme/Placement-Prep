@@ -1,0 +1,30 @@
+1)Number of parameters
+2)Type of parameters
+
+NOT
+1)typedef/type aliases
+2)const keyword in parameter
+3)return type
+
+the compiler renames ("mangles") each overloaded function into a unique internal name based on things like parameter count/type, 
+so the linker has distinct names to work with, even though your source code uses the same name for all of them.
+
+
+If no exact match, the compiler tries "promoting" small types up to bigger ones (like char→int, float→double)
+void foo(int) {}
+void foo(double) {}
+foo('a');  // promoted: char → int → matches foo(int)
+foo(true); // promoted: bool → int → matches foo(int)
+foo(4.5f); // promoted: float → double → matches foo(double)
+
+If promotion doesn't work either, try a full numeric conversion
+void foo(double) {}
+void foo(std::string) {}
+foo('a'); // converted: char → double (since there's no exact/promoted match)
+
+void foo(int) {}
+void foo(double) {}
+foo(5L); // 5L is a `long`
+long → int is a valid conversion AND long → double also so compiler error
+
+
