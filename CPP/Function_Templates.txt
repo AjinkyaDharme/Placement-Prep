@@ -1,0 +1,54 @@
+template <typename T>
+T max(T x,T y) { return (x < y) ? y : x; }
+
+max<double>(2, 3.5); // fine — explicit double instantiation, int arg gets implicitly converted to double
+but if we do max(2,3.5) then compiler error as deduction requires finding one single type for T that matches both arguments exactly
+
+If both a matching non-template function and a matching function template instantiation exist for a call, the non-template function is preferred.
+
+Instantiated template functions are automatically inline 
+
+template <typename T, typename U>
+auto max(T x, U y) // note: return type uses 'auto' here
+{
+    return (x < y) ? y : x;
+}
+max(2, 3.5); // instantiates max<int, double>(int, double) — works!
+
+
+template <typename T>
+auto add(T x, T y) { return x + y; } // both same type
+template <typename T, typename U>
+auto add(T x, U y) { return x + y; } // different types allowed
+template <typename T, typename U, typename V>
+auto add(T x, U y, V z) { return x + y + z; } // three values, any types
+add(1.2, 3.4); // prefers add<T>(T, T) → instantiates add<double>(double, double)  {no compiler error}
+add(5.6, 7);   // instantiates add<double, int>(double, int)
+add(8, 9, 10); // instantiates add<int, int, int>(int, int, int)
+
+
+C++20 shortcut: auto parameters --> the compiler automatically turns the whole function into a template behind the scenes
+auto add(auto x, auto y) // C++20 — equivalent to template<typename T, typename U> auto add(T x, U y)
+{
+    return x + y;
+}
+
+
+// add.h
+template <typename T>
+T addOne(T x); // forward declaration only
+//add.cpp
+template <typename T>
+T addOne(T x) // full definition, right here in the header
+{
+    return x + 1;
+}
+// main.cpp
+#include "add.h"
+std::cout << addOne(1);   // ❌ linker error!
+std::cout << addOne(2.3); // ❌ linker error!
+
+needs to actually see the full template definition in order to instantiate a specific version addOne<int>
+
+the ODR specifically makes an exception allowing templates (along with types, inline functions, and inline variables) 
+to have identical definitions repeated across multiple files  as long as every copy is truly identical

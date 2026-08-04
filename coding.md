@@ -29,8 +29,9 @@
 | Problem | Approach / Notes |
 |---------|-----------------|
 | [2290](https://leetcode.com/problems/minimum-obstacle-removal-to-reach-corner/description/) | 0-1 bfs using deque put smaller at front and larger at back(avoid sorting like dijkstra) |
-| [930](https://leetcode.com/problems/binary-subarrays-with-sum/description/) | Prefix sum and map; more optimized solution using sliding window/2 ptr |
-
+| [930](https://leetcode.com/problems/binary-subarrays-with-sum/description/) | Prefix sum and map; more 
+optimized solution using sliding window/2 ptr |
+| [332](https://leetcode.com/problems/reconstruct-itinerary/) | Using dfs and pushing values after dfs call then reverse the ans array |
 ---
 
 ## CSES

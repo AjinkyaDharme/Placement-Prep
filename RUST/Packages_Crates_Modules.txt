@@ -1,0 +1,48 @@
+CARGO::
+
+is the official build system and package manager for the Rust programming language. 
+It handles routine development tasks like downloading dependencies, compiling code, running tests, and publishing packages, 
+allowing you to focus purely on writing application logic.
+
+
+CRATE::
+
+A crate is the smallest compilation unit in Rust.
+There are two kinds:
+Binary crate → executable program (main.rs)
+Library crate → reusable library (lib.rs)  It is meant to be used by another crate.
+
+my_project/
+│
+├── Cargo.toml
+└── src/
+    ├── main.rs
+    └── lib.rs
+When you run cargo build Cargo compiles each crate.
+
+
+PACKAGE::
+
+A package is simply a Cargo project.
+
+MODULES::
+
+Modules are namespaces inside a crate.
+
+Without modules:                            With Modules:
+fn add_to_waitlist(){}                      mod front_of_house {
+fn seat_at_table(){}                            mod hosting {
+fn cook_order(){}                                   fn add_to_waitlist() {}
+fn serve_order(){}                                  fn serve_order(){}  
+                                                }
+
+                                                mod serving {
+                                                    fn seat_at_table(){} 
+                                                    fn serve_order(){} 
+                                                }
+                                            }
+
+
+
+
+

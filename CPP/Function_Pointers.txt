@@ -1,0 +1,47 @@
+a call through a function pointer is resolved at runtime
+
+int (*fcnPtr)(); // fcnPtr is a pointer to a function taking no args, returning int
+int* fcnPtr() would instead be parsed as a forward declaration of a function named fcnPtr that returns an int*
+
+int foo() { return 5; }
+int goo() { return 6; }
+int (*fcnPtr)(){ &foo }; // points to foo
+int (*fcnPtr5)() { foo }; // ok, implicit conversion & is optional
+fcnPtr = &goo;           // now points to goo
+
+int foo();
+double goo();
+int hoo(int x);
+int (*fcnPtr1)(){ &foo };    // ok
+int (*fcnPtr2)(){ &goo };    // ❌ return types don't match!
+double (*fcnPtr4)(){ &goo }; // ok
+int (*fcnPtr3)(int){ &hoo }; // ok
+
+
+int foo(int x) { return x; }
+int (*fcnPtr)(int){ &foo };
+(*fcnPtr)(5); // explicit dereference
+fcnPtr(5);    // implicit dereference — looks just like a normal call!
+
+bool ascending(int x, int y) { return x > y; }  // swap if first > second
+bool descending(int x, int y) { return x < y; } // swap if second > first
+void selectionSort(int* array, int size, bool (*comparisonFcn)(int, int))
+{
+    // ... uses comparisonFcn(...) internally to decide when to swap ...
+}
+selectionSort(array, 9, descending); // sorts descending
+selectionSort(array, 9, ascending);  // sorts ascending
+
+can also give the function pointer parameter a default value
+void selectionSort(int* array, int size, bool (*comparisonFcn)(int, int) = ascending);
+
+# Type aliases clean things up a lot
+using ValidateFunction = bool(*)(int, int);
+bool validate(int x, int y, ValidateFunction pfcn); // much cleaner!
+
+MODERN APPROACH
+#include <functional>
+bool validate(int x, int y, std::function<bool(int, int)> fcn);
+std::function only supports implicit-dereference calling (fcn()), not explicit dereference
+
+auto fcnPtr{ &foo }; // clean, but hides the details of the signature

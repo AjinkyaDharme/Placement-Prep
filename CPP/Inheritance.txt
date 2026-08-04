@@ -1,0 +1,93 @@
+When a Derived object is created, C++ builds it in two logical stages: first, the base class portion is fully constructed;
+only then is the derived class portion constructed on top of it so base constructor is called first by default
+
+a derived class can only initialize its own members in its initializer list 
+it cannot directly initialize a base class's members there, even if they're public
+
+# Protected::
+protected is a access level, specifically for inheritance: protected members can be accessed by the class itself and by any derived classes but still not by the outside world.
+class Base
+{
+private:   int m_private{};   // Base + friends only — NOT accessible from Derived!
+protected: int m_protected{}; // Base, friends, AND derived classes
+public:    int m_public{};    // everyone
+};
+
+Base member access	 Public inheritance	 Protected inheritance	Private inheritance
+public	                    public	         protected	              private
+protected	                protected	     protected	              private
+private	                    inaccessible	 inaccessible	          inaccessible
+
+
+# Calling Inherited Functions
+If Derived defines a function with the exact same name and parameters as one in Base, 
+the Derived version hides the Base version when called through a Derived object
+
+redefining ONE overload hides ALL overloads of that name
+class Base
+{
+public:
+    void print(int) { std::cout << "Base::print(int)\n"; }
+    void print(double) { std::cout << "Base::print(double)\n"; }
+};
+class Derived : public Base
+{
+public:
+    void print(double) { std::cout << "Derived::print(double)\n"; } // only redefines the double version
+};
+Derived d{};
+d.print(5); // ❌ (well-intentioned) surprise: calls Derived::print(double), NOT Base::print(int)!
+Because Derived declares a function named print, all Base::print overloads become hidden from name lookup on a Derived object even ones with completely different parameter types
+
+# fix
+bring the base overloads back into scope with a using-declaration
+here also if same name then base is shadowed by derived
+class Derived : public Base
+{
+public:
+    using Base::print; // make ALL Base::print() overloads visible/eligible again
+    void print(double) { std::cout << "Derived::print(double)\n"; }
+};
+
+Derived d{};
+d.print(5); // now correctly calls Base::print(int) — the best match
+
+
+
+use a using-declaration to change the access level of an inherited member within the derived class
+class Base
+{
+public:
+    int m_value{};
+};
+class Derived : public Base
+{
+private:
+    using Base::m_value; // now m_value is PRIVATE when accessed through Derived
+};
+this only changes how it's exposed through Derived
+
+
+class Base
+{
+public:
+    int getValue() const { return 5; }
+};
+
+class Derived : public Base
+{
+public:
+    int getValue() const = delete; // calling this on a Derived object is now a compile error
+};
+Derived d{};
+d.getValue(); // ❌ compile error
+
+
+# Diamond Problem
+
+       PoweredDevice
+      /           \
+  Scanner        Printer
+      \           /
+          Copier
+

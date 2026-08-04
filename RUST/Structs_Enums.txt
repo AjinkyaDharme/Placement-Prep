@@ -1,0 +1,68 @@
+#[derive(Debug)] // lets us print with {:?}
+struct Rectangle {
+    width: u32,
+    height: u32,
+}
+
+impl Rectangle {
+    // Method: takes &self (borrows the instance)
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+
+    fn can_hold(&self, other: &Rectangle) -> bool {
+        self.width > other.width && self.height > other.height
+    }
+
+    // Associated function (no `self`) — often used as constructors
+    fn square(size: u32) -> Self {
+        Self { width: size, height: size }
+    }
+}
+
+fn main() {
+    let rect1 = Rectangle { width: 30, height: 50 };
+    let rect2 = Rectangle { width: 10, height: 40 };
+
+    println!("Area: {}", rect1.area());
+    println!("Can hold rect2? {}", rect1.can_hold(&rect2));
+
+    let sq = Rectangle::square(20); // called like a static method
+    println!("{:?}", sq); // Debug print, thanks to #[derive(Debug)]
+}
+
+enum IpAddr {
+    V4(u8, u8, u8, u8),
+    V6(String),
+}
+let home = IpAddr::V4(127, 0, 0, 1);
+let loopback = IpAddr::V6(String::from("::1"));
+
+enum Option<T> {
+    Some(T),
+    None,
+}
+let some_number = Some(5);
+let absent_number: Option<i32> = None;
+
+fn describe(ip: &IpAddr) -> String {
+    match ip {
+        IpAddr::V4(a, b, c, d) => format!("IPv4: {a}.{b}.{c}.{d}"),
+        IpAddr::V6(addr) => format!("IPv6: {addr}"),
+    }
+}
+match must be exhaustive — the compiler forces you to handle every variant (or use _ as a catch-all). 
+This is huge for maintainability: add a new enum variant later, and every match on it in your codebase will fail to compile until you handle the new case.
+
+let config_max: Option<u8> = Some(3);
+// Verbose with match:
+match config_max {
+    Some(max) => println!("Max is {max}"),
+    _ => (),
+}
+// Cleaner with if let ... else
+if let Some(max) = config_max {
+    println!("Max is {max}");
+} else {
+    println!("No max configured");
+}

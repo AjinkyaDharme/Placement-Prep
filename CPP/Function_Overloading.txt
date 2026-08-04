@@ -27,4 +27,41 @@ void foo(double) {}
 foo(5L); // 5L is a `long`
 long → int is a valid conversion AND long → double also so compiler error
 
+void foo(unsigned int) {}
+void foo(float) {}
+foo(0);       // int → unsigned int OR int → float, both are numeric conversions → ambiguous!
+foo(3.14159); // double → unsigned int OR double → float, both numeric conversions → ambiguous!
+
+void print(char, int)    {} // promotion match on 2nd param
+void print(char, double) {} // conversion match on 2nd param
+void print(char, float)  {} // conversion match on 2nd param
+print('x', 'a');
+
+void printInt(int x) { std::cout << x << '\n'; }
+void printInt(char) = delete; // calls that would match this now fail to compile
+void printInt(bool) = delete; // same here
+printInt(97);   // ✅ ok
+printInt('a');  // ❌ compile error — matched the deleted overload!
+printInt(true); // ❌ compile error
+printInt(5.0);  // ❌ ambiguous match (double could convert to int OR char OR bool... complex, but also fails)
+
+void printInt(int x) { std::cout << x << '\n'; } // handles int specifically
+template <typename T>
+void printInt(T x) = delete; // deleted catch-all for every OTHER type
+printInt(97);  // ✅ ok — matches the specific int overload
+printInt('a'); // ❌ compile error — matches the deleted template instead
+printInt(true); // ❌ compile error
+
+default-argument parameters must be rightmost in function parameters
+
+void foo(int x = 0) {}
+void foo(double d = 0.0) {}
+foo(); // ❌ ambiguous! Should this call foo(0) or foo(0.0)? The compiler can't tell.
+
+void print(int x);                      // signature: print(int)
+void print(int x, int y = 10);          // signature: print(int, int)
+void print(int x, double y = 20.5);     // signature: print(int, double)
+print(1, 2);   // resolves fine → print(int, int)
+print(1, 2.5); // resolves fine → print(int, double)
+print(1);      // ❌ ambiguous! Could match ANY of the three overloads with defaults filled in
 

@@ -1,0 +1,186 @@
+# Const Class objects 
+none of its data members can be modified 
+if The compiler doesn't know whether a normal member function might try to modify a member internally, 
+so by default it plays it safe and gives compiler error
+
+fix::const member functions
+void print() const {}   // this function will not modify the object it's called on
+
+struct members are public by default.
+class members are private by default.
+
+Constructors::
+A constructor is a special member function that's automatically called when an object is created
+Constructors don't create the object they initialize one that already exists
+
+# Default Constructor---> 
+the compiler only generates a default constructor if you don't declare any constructors yourself if you declare then it is not available unless you write it explicitly
+A constructor that can be called with no arguments is called a default constructor. 
+Only one default constructor is allowed
+You can't have both a truly-empty-parameter-list constructor and an all-defaulted-parameter constructor
+If your class has no user-declared constructors at all, the compiler automatically generates a trivial one
+Foo foo;          // calls the default constructor
+Foo foo1{ 6, 7 }; // list init - calls the constructor
+Foo foo2(6, 7);   // direct init — also calls the constructor
+
+
+class Foo
+{
+public:
+    Foo(int x = 0, int y = 0) : m_x{ x }, m_y{ y } {} // still a default constructor!
+};
+Foo foo{}; // uses default arguments (0, 0)
+
+
+class Foo {
+public:
+    Foo() {}
+    Foo(std::initializer_list<int>) {}
+};
+Foo a;    // Calls Foo()   // Undefined behavior: a is uninitialized
+Foo b{};  // Calls Foo()   b is 0 initialized
+Foo c{1}; // Calls initializer_list constructor
+
+# Members are actually initialized (with their default member initializer, or default initialized if none exists) 
+before the constructor body even starts running — the lines inside the body are just subsequent assignments.
+
+for some kinds of members (like const members or reference members, which must be initialized 
+and can never be assigned to afterward), this approach doesn't even compile.
+
+FIX::
+class Foo
+{
+private:
+    int m_x{};
+    int m_y{};
+public:
+    Foo(int x, int y)
+        : m_x{ x }, m_y{ y } // member initializer list, initializes each listed member with the given value, at the moment the object is constructed
+    {
+        // body can be empty now
+    }
+}; 
+
+Members are always initialized in declaration order in class body
+
+
+# Delegating Constructors::
+A constructor can delegate its work to another constructor of the same class, by naming the class itself in the member initializer list
+class Employee
+{
+    std::string m_name{};
+    int m_id{ 0 };
+public:
+    Employee(std::string_view name, int id) : m_name{ name }, m_id{ id } {}
+    Employee(std::string_view name) : Employee{ name, 0 } {} // delegates!
+};
+
+Employee(std::string_view name) : Employee{ name, 0 }, m_id{ 5 } {} // ❌ error!
+A constructor must either delegate, or initialize members directly — never both.
+
+# Copy Constructor::
+Fraction f1{ 5, 3 };
+Fraction f2{ f1 }; // f2 is being initialized FROM f1
+Fraction f2(f1);
+
+Fraction(const Fraction& fraction) : m_numerator{ fraction.m_numerator }, m_denominator{ fraction.m_denominator }
+{
+    std::cout << "Copy constructor called\n"; // e.g., for logging/debugging
+}
+
+reference is required otherwise infinte recursion while calling it
+
+if const is not used then
+const Fraction f1(5,3);
+Fraction f2(f1);   would fail to compile as non-const reference cannot bind to a const object. so best practise is Fraction(const Fraction& other)
+
+# Copy elison C++17
+Fraction f1{ Fraction{3,5} };
+compiler optimizes 2 calls to constructor (normal constructor and copy constructor) into 
+1 call to just constructor
+
+Fraction temp(3,5);   // constructor
+Fraction f1(temp);    // copy constructor
+
+Fraction f1(3,5);  // optimization
+
+
+
+Fraction makeFraction()
+{
+    return Fraction(3,5);
+}
+Fraction f = makeFraction();
+ 
+OLD                                       NEW
+Fraction temp(3,5)                     Construct f directly
+      ↓
+return copy
+      ↓
+copy into f
+
+
+
+Class-type objects can be constexpr too, 
+provided their constructor and member function  qualify as constexpr
+It means every member function that is used during compile-time evaluation must be constexpr.
+
+
+every (non-static) member function & constructor secretly receives an extra, hidden parameter: a pointer to the object it was called on, named this.
+
+If we dont have user provided constructor then if we do 
+A a{}; all member variables are initialized to 0
+A a; garbage initialized if explicitly in class body not initialized using {}
+
+
+member functions defined inside the class body are implicitly inline so 
+it's fine for them to sit in a header included by multiple .cpp files without violating the ODR.
+
+# Destructor
+Only one destructor per class (can't be overloaded).
+
+if your class manually manages a resource (raw pointer, file handle, etc.), always provide a destructor that cleans it up 
+or better yet, prefer using existing RAII-wrapping classes (like std::vector, std::unique_ptr) that already handle this for you, 
+so you rarely need to write a destructor by hand.
+
+# Static
+
+no object is needed to call static functions or use static members
+
+Static member variable shared across all objects of the class
+You can access it either through an object (first.s_value), or since it doesn't actually belong to any one object 
+directly through the class name: Something::s_value.
+
+non-inline static data member cannot be initialized inside the class so we use static inline variables introduced in (C++17) 
+before that we need to define them outside class
+
+constexpr static members (of literal types) are implicitly inline
+
+
+Static member functions does have implicit this pointer so it cannot access non static members but
+can access static member as they do not belong to any object
+
+# Friend Function
+
+Giving access of private members to outside function
+class Accumulator
+{
+private:
+    int m_value{ 0 };
+public:
+    void add(int value) { m_value += value; }
+
+    friend void print(const Accumulator& accumulator); // friend declaration
+};
+void print(const Accumulator& accumulator)
+{
+    std::cout << accumulator.m_value; // allowed! print() is a friend
+}
+
+
+
+An entire class can be made a friend, 
+granting all of its member functions access to the private members of the class granting friendship
+
+Instead of befriending an entire class, you can grant friendship to just one specific member function of another class
+

@@ -1,0 +1,78 @@
+Variables are immutable by default
+fn main() {
+    let x = 10;
+    // x = 20; // ❌ Error: cannot assign twice to immutable variable
+
+    let mut y=10;
+    y==20;   // Correct way to change value using mut keyword
+
+    let z="   ";
+    let z=z.len();  // Variable shadowing can change data type as it creates new variable
+}
+
+If a variable type is stack-only and fixed-size, it's usually Copy Trait {i32, bool, char, f64}
+If it manages heap memory (String, Vec, Box, etc.), it's Move Trait {String, Vec, Box}
+
+Borrowing —> references without taking ownership
+fn calculate_length(s: &String) -> usize {
+    s.len()
+} // s goes out of scope here, but since it's a reference, nothing is dropped
+fn main() {
+    let s1 = String::from("hello");
+    let len = calculate_length(&s1); // borrow, don't move
+    println!("The length of '{s1}' is {len}."); // s1 still usable!
+}
+
+Without mut in original variable, the compiler won't let you borrow it mutably because borrowing rules require the underlying binding to be mutable before you can take a &mut reference to it
+At any time, you can have either one mutable reference (&mut T) 
+or any number of immutable references (&T) never both.
+
+let mut s = String::from("hello");
+let r = &mut s;
+
+EXPLANATION::
+s is a mutable binding, so it can be modified.
+r is an immutable binding to a mutable reference. 
+
+let r = &mut s;         To mutate through a reference you need &mut s!!
+r.push_str(" world");
+println!("{}", s); // hello world
+
+
+let mut s1 = String::from("hello");
+let mut s2 = String::from("world");
+
+let r = &mut s1;
+r = &mut s2; // ❌ error
+
+let mut r = &mut s1;
+r = &mut s2; // ✅
+
+
+
+let r1 = &mut x;
+let r2 = &x;      // ❌ complete error cant use r1 r2 later
+
+let r1 = &x;
+let r2 = &mut x;  // ❌ if `r1` is still used after this point o/w this is correct ✅ we can use r2 later
+
+unsafe C++ v/s safe RUST
+int main(){
+    std::vector<int> v = {1, 2, 3};
+    int& x = v[0];   // x is a reference to the first element
+    v.push_back(5);  // may reallocate
+    std::cout << x;  // Undefined behavior if reallocation happened
+}
+
+fn main() {
+    let mut v = vec![1, 2, 3];
+    let first = &v[0];   // immutable borrow of v starts
+    v.push(4);           // ❌ mutable borrow of v — but `first` is still alive!
+    println!("First element is: {first}"); // first is used here, extending its life
+}
+
+
+
+SLICES::
+String owns the complete string 
+&str is just borrowed immutable reference to it
