@@ -1,3 +1,5 @@
+CPUs do not read data from RAM one single byte at a time. Instead, they fetch memory in fixed chunks called words (typically 4 bytes on 32-bit systems or 8 bytes on 64-bit systems).
+
 Each data type has a natural alignment requirement, determined by the CPU architecture.
 each variable should have address multiple of alignment
 along with structure members, structure type variables will also have natural alignment

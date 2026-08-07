@@ -91,3 +91,27 @@ d.getValue(); // ❌ compile error
       \           /
           Copier
 
+Copier object ends up containing two separate copies of PoweredDevice
+if you try to access a PoweredDevice member through a Copier (which copy would it mean?).
+
+# Virtal inheritance
+
+class Scanner : virtual public PoweredDevice { /* ... */ };
+class Printer : virtual public PoweredDevice { /* ... */ };
+class Copier : public Scanner, public Printer { /* ... */ };
+
+Who's responsible for constructing the shared base now?  it shifts to the most-derived class — Copier
+class Copier : public Scanner, public Printer
+{
+public:
+    Copier(int s, int pr, int p)
+        : PoweredDevice{ p },   // Copier constructs the SHARED PoweredDevice directly!
+          Scanner{ s, p }, Printer{ pr, p }
+    {
+    }
+};
+
+This is a notable, special-case exception to the general inheritance rule that a derived class can only directly initialize its immediate base
+with virtual inheritance, the most-derived class is specifically allowed (and required) to reach past its immediate bases to construct the shared virtual base directly.
+
+Classes that inherit a virtual base end up needing a vtable/__vptr

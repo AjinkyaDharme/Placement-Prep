@@ -1,0 +1,181 @@
+Derived derived{ 5 };
+Base& rBase{ derived };  // legal! a Base reference to a Derived object
+Base* pBase{ &derived }; // legal! a Base pointer to a Derived object
+std::cout << rBase.getValue(); // 5 — works fine, Base::getValue() reads m_value
+
+it can only see members that exist in Base
+
+
+class Base
+{
+public:
+    virtual std::string_view getName() const { return "Base"; } // note: virtual
+};
+class Derived : public Base
+{
+public:
+    std::string_view getName() const { return "Derived"; } // implicitly virtual too!
+};
+
+Derived derived{};
+Base& rBase{ derived };
+std::cout << rBase.getName(); // now prints "Derived"!
+
+now it looks to see whether there's a more-derived override available for the actual object being referenced, and uses that instead.
+
+
+If a derived function's signature (parameters, const-ness) doesn't precisely match the base version, it's treated as a completely unrelated function 
+it will likely still compile, but won't participate in virtual resolution. This is exactly the kind of silent bug the override specifier is designed to catch.
+Adding override after a member function's parameter list tells the compiler ,I intend this to override a virtual base function 
+please verify that and compiler error out if it doesn't actually match anything. 
+if a function is both const and an override, const must come before override.
+
+Marking a function final prevents any further derived class from overriding it
+Marking a class final prevents it from being inherited from at all
+
+# Covariant return types
+if the return types are both pointers/references
+The derived function returns a pointer/reference to a class derived from the base function's return type
+
+don't call virtual functions from constructors or destructors
+During construction, the Derived part of the object doesn't exist yet so calling a virtual function from Base's constructor will not resolve to the Derived override, 
+even if the object being constructed is ultimately a Derived. (The same applies in reverse during destruction.)
+
+Virtual functions add overhead: each object of a class with virtual functions needs an extra hidden pointer and each virtual call requires extra indirection compared to a normal function call.
+
+# Virtual destructors
+
+class Base
+{
+public:
+    ~Base() { std::cout << "Calling ~Base()\n"; } // NOT virtual
+};
+
+class Derived : public Base
+{
+    int* m_array{};
+public:
+    Derived(int length) : m_array{ new int[length] } {}
+    ~Derived() { std::cout << "Calling ~Derived()\n"; delete[] m_array; } // NOT virtual
+};
+
+Derived* derived{ new Derived(5) };
+Base* base{ derived };
+delete base; // 💥 problem!
+
+When base (a Base*) is deleted, the program checks is Base's destructor virtual? No —so it assumes only ~Base() needs to run, and calls only that. 
+~Derived() never runs, so m_array is never freed — a memory leak!
+
+# Early Binding(Compile Time) vs Late Binding(Runtime)
+
+Function binding specifically determines which function definition a given call actually resolves to. Dispatching is the act of actually invoking that resolved function
+
+void printValue(int v) { std::cout << v; }
+printValue(5); // early binding — compiler knows exactly which function this is, ahead of time
+This is fast the CPU jumps directly to the function.
+
+void printValue(int v) { std::cout << v; }
+auto fcn{ printValue }; // function pointer
+fcn(5); // late binding — the CPU has to read the address stored in fcn, THEN jump there
+
+When you call a virtual function through a base pointer/reference, the compiler can't know at compile-time which override will actually run 
+(that depends on the object's actual type, which might not be knowable until runtime) so it generates code that looks up the correct function at runtime instead.
+
+Late binding requires one extra level of indirection compared to early binding: 
+instead of jumping directly to a known address, the program must first read an address (from a lookup structure), and only then jump to it.
+
+# Virtal Table 
+
+1) A virtual table (vtable) per class — a static array, set up once at compile time, 
+containing one entry (a function pointer) for each virtual function that objects of that class can call. 
+Each entry points to the most-derived version of that function accessible from that class.
+2) A hidden pointer inside each object — conventionally called __vptr (or "vptr") — that points to the vtable belonging to the object's actual class. 
+Unlike 'this' (which is really just a compiler-managed function parameter, not real per-object storage), __vptr is a genuine, real hidden data member, automatically set whenever an object is constructed.
+
+class Base
+{
+public:
+    FunctionPointer* __vptr; // (conceptually) hidden, compiler-managed
+    virtual void function1() {}
+    virtual void function2() {}
+};
+
+class D1 : public Base
+{
+public:
+    void function1() override {} // overrides
+};
+
+Base* pBase{ &d1Object };
+pBase->function1();
+
+Base's vtable has 2 entries: [Base::function1, Base::function2]
+D1's vtable has 2 entries: [D1::function1, Base::function2] (since D1 overrode function1 but not function2)
+
+Steps: (1) follow pBase->__vptr to find the correct vtable (which will be D1's, since that's the actual type of the object), 
+       (2) look up the function1 entry in that table, 
+       (3) call whatever function pointer is stored there. 
+This is exactly the "extra indirection" cost  3 operations total, versus 1–2 for a normal call.
+
+# Abstract class
+
+class Base
+{
+public:
+    virtual std::string_view getName() const { return "Base"; } // normal virtual function — has a body
+    virtual int getValue() const = 0;                            // PURE virtual — no body!
+};
+
+Base b; // ❌ compile error — Base is abstract (has a pure virtual function)
+Any derived class MUST provide a body for that function, or the derived class is also considered abstract (and thus also can't be instantiated)
+only virtual functions can be made pure this way — trying = 0 on a non-virtual function is a compile error.
+
+
+class Animal
+{
+protected:
+    std::string m_name{};
+public:
+    Animal(std::string_view name) : m_name{ name } {}
+    const std::string& getName() const { return m_name; }
+    virtual std::string_view speak() const = 0; // every animal MUST define how it speaks
+};
+
+class Cow : public Animal
+{
+public:
+    Cow(std::string_view name) : Animal{ name } {}
+    std::string_view speak() const override { return "Moo"; }
+};
+
+Since speak() is pure virtual, Animal can never be instantiated on its own but you can still use Animal*/Animal& to work generically with any concrete animal (like Cow), taking full advantage of polymorphism.
+
+An interface class is a special case of an abstract class one that has no data members at all, and every single function is pure virtual.
+
+# Object Slicing
+
+Derived derived{ 5 };
+Base base{ derived };
+
+Since base is declared as a plain Base object (not a pointer or reference), only the Base portion of derived gets copied into it the Derived-specific portion is left behind entirely.
+its __vptr points to Base's vtable, not Derived's
+
+@ Reference Wrapper   (internally the pointer stores the address of pushed object)
+
+template<class T>
+class reference_wrapper
+{
+    T* ptr;
+};
+
+Base b;
+Derived d;
+std::vector<std::reference_wrapper<Base>> v;
+v.push_back(b);
+v.push_back(d);
+
+
+
+
+
+
