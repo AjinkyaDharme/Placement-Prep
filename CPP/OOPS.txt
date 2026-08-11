@@ -12,6 +12,7 @@ class members are private by default.
 Constructors::
 A constructor is a special member function that's automatically called when an object is created
 Constructors don't create the object they initialize one that already exists
+For an object of a class, its data members are initialized before the constructor body executes.
 
 # Default Constructor---> 
 the compiler only generates a default constructor if you don't declare any constructors yourself if you declare then it is not available unless you write it explicitly
@@ -78,7 +79,7 @@ public:
 Employee(std::string_view name) : Employee{ name, 0 }, m_id{ 5 } {} // ❌ error!
 A constructor must either delegate, or initialize members directly — never both.
 
-# Copy Constructor::
+# Copy Constructor::  initializes a newly created object using an existing object of the same class
 Fraction f1{ 5, 3 };
 Fraction f2{ f1 }; // f2 is being initialized FROM f1
 Fraction f2(f1);
@@ -93,6 +94,10 @@ reference is required otherwise infinte recursion while calling it
 if const is not used then
 const Fraction f1(5,3);
 Fraction f2(f1);   would fail to compile as non-const reference cannot bind to a const object. so best practise is Fraction(const Fraction& other)
+
+Default Copy Constructor: performs a shallow copy, meaning it copies member variables exactly as they are
+If your class manages dynamic memory allocation (like pointers allocating heap memory using new), a shallow copy will only duplicate the memory address, causing both objects to point to the exact same heap memory block. 
+This leads to errors like data corruption or double-free crashes. In such cases, you must write a custom copy constructor to perform a deep copy, which allocates entirely separate memory for the new object and duplicates the actual values.
 
 # Copy elison C++17
 Fraction f1{ Fraction{3,5} };

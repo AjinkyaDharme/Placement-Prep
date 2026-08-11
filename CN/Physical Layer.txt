@@ -1,0 +1,49 @@
+# Devices
+Cables    Repeaters
+Hubs      Bridges
+Switches  Routers
+Gateway   IDs 
+Firewall  Modem
+
+Repeater(2 port) (works at Physical Layer)restore signal to its original level as it gets attenuated when it travels
+Hub is multiport repeater
+
+Bridges(2 port) work at Physical and Data Link Layer used to connect 2 LAN's
+check MAC address of src and dest and forwards to relevant port using lookup from table if dest port!=src port if same no forwarding
+Has buffer to store and forward so no collision 
+Uses Spanning Tree Protocol to avoid loops since it doesnt have TTL (which router has)
+Switch is multiport Bridge
+
+ 
+# Routers (multiport)
+operate at Physical,Data link, Network Layer
+An IP address belongs to a network connection (an interface), not the physical box itself
+A router needs at least one IP address for every distinct network it touches
+Has buffer to store and forward so no collision
+Has routing tables
+
+Your laptop looks at its Routing Table to find out where to send the data. It sees that Google is on a different network, so it decides to send it to your home router.
+Your laptop checks its ARP Cache to find the physical MAC address of your home router so it can push the data over the Wi-Fi/cable.
+The router receives the packet. Before sending it out to the internet, it changes your private home IP to your public internet IP, creating a temporary link inside its NAT Table.
+When Google replies, the router checks its NAT Table to see which computer originally asked for the page, finds your laptop's IP, checks its ARP Cache to find your laptop's physical MAC address, and delivers the data
+
+
+# Circuit Switching
+connection is established , data not divided in packets, works at physical layer
+Contiguous Flow of data no out of order
+Less efficiency bcoz channel is reserved even when no msg is being transferred
+less delays as no store and forward
+time=setup_time+transmission_time(msg/bw)+prop_time(d/v)+tear_down_time
+
+#Packet Switching
+Data link, network layer
+can arrive out of order
+store and forward
+packets are concurrently transferred over network ex. when packet1 is forwarded then packet2 comes to current device
+Circuit-switched data follows one fixed path; packet-switched pieces can take different independent routes.
+The receiver checks for missing or corrupted packets. If a packet is missing, it asks the sender to retransmit that specific piece. Once complete, the data is reassembled into the original file for the user.
+
+Datagram Switching(packets)             Virtual Circuit (mix of packet and circuit switching) 
+
+
+

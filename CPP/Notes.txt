@@ -1,0 +1,148 @@
+void f(const std::string &) { std::cout << 1; }
+void f(const void *) { std::cout << 2; }
+int main() {
+  f("foo");
+  const char *bar = "bar";
+  f(bar);
+}
+
+Ans=> 22
+"foo" is a const char[4].
+It can convert to const char*, then to const void* using standard conversions → calls f(const void*).
+Converting it to std::string requires a user-defined conversion.
+
+
+void f(int) { std::cout << 1; }
+void f(unsigned) { std::cout << 2; }
+int main() {
+  f(-2.5);
+}
+
+Ans=> compiler error
+the conversion is not performed before overload resolution. The compiler first determines which overload is best; only after selecting the function would the floating-to-integer conversion occur. here both conversion has same priority
+
+
+
+struct A {
+  A() { std::cout << "A"; }
+  A(const A &a) { std::cout << "B"; }
+  virtual void f() { std::cout << "C"; }
+};
+
+int main() {
+  A a[2];
+  for (auto x : a) {
+    x.f();
+  }
+}
+
+Then we iterate over the array using auto, which in our case is deduced to be A. This means the copy constructor will be called before f() for each iteration, printing BCBC. (Just as if we had written for (A x: a).)
+If we want to avoid the copy constructor, we can write for (auto& x : a) instead. Then the loop would print CC. (Just as if we had written for (A& x: a).)
+
+
+
+
+struct X {
+  X() { std::cout << "X"; }
+};
+
+struct Y {
+  Y(const X &x) { std::cout << "Y"; }
+  void f() { std::cout << "f"; }
+};
+
+int main() {
+  Y y(X());     // Declares function y return type Y with parameter as function with return type X
+  y.f();
+}
+
+Ans=> Compilation error 
+
+
+
+struct X {
+  X() { std::cout << "a"; }
+  X(const X &x) { std::cout << "b"; }
+  const X &operator=(const X &x) {
+    std::cout << "c";
+    return *this;
+  }
+};
+int main() {
+  X x;         // Calls default constructor
+  X y(x);      // Calls copy constructor     here it is not function since we are passing x object not type
+  X z = y;     // Calls copy constructor not copy assignment operator
+  z = x;       // Calls copy assignment operator
+}
+
+
+
+
+class C {
+public:
+  C(int i) : i(i) { std::cout << i; }
+  ~C() { std::cout << i + 5; }
+
+private:
+  int i;
+};
+
+int main() {
+  const C &c = C(1);        // C(1) creates a temporary object.
+  C(2);
+  C(3);
+}
+
+Normally, a temporary dies at the end of the statement. But because it's bound to the local const C& c, its lifetime is extended until c goes out of scope
+
+
+class A {
+public:
+  A() { std::cout << "a"; }
+  ~A() { std::cout << "A"; }
+};
+for (int i = 0; i < 2; ++i) {
+    A a;
+}
+
+Ans=> aAaA
+
+
+
+int main() {
+    int i=1;
+    do {
+        std::cout << i;
+        i++;
+        if(i < 3) continue;
+    } while(false);
+    return 0;
+}
+
+Ans=>1 
+The continue statement causes control to pass to the loop-continuation portion of the smallest such enclosing statement, that is, to the end of the loop.
+
+
+
+
+struct A
+{
+    A() { std::cout << "1"; }
+    A(const A&) { std::cout << "2"; }
+    A(A&&) { std::cout << "3"; }
+};
+struct B
+{
+    A a;
+    B() { std::cout << "4"; }
+    B(const B& b) : a(b.a) { std::cout << "5"; }
+    B(B&& b) : a(b.a) { std::cout << "6"; }
+};
+int main()
+{
+    B b1;                       // Prints 14 
+    B b2 = std::move(b1);       // calls move constructor of B (move) --> calls copy constructor of A(a(b.a))       Prints 26
+}
+
+
+
