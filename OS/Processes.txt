@@ -1,0 +1,60 @@
+When a compiled program is loaded into main memory by the operating system, it becomes a running process. 
+The total memory allocated to this process known as the process address space is organized into five distinct memory segments
+
+1)Code Segment (Text Segment)
+Stores the actual compiled machine code instructions or binary code executed by the CPU.
+Configured as Read-Only to prevent the program from accidentally modifying its own runtime instructions.
+
+2)Initialized Data Segment
+Holds global variables, static variables, and constants that have been explicitly assigned a starting value by the programmer.
+Allocated when the program boots up and remains persistent until the entire process terminates.
+
+3)Uninitialized Data Segment (BSS) Block Started by Symbol
+Reserved strictly for global and static variables that are declared without an explicit starting value in the source code.
+Automatically cleared and initialized to zero (or a null pointer) by the operating system loader before execution begins.
+
+4)Heap Segment
+Manages dynamic memory allocation requested explicitly by the programmer during the application's runtime.
+
+5)Stack Segment
+Handles structured function execution context, local variables, passed arguments, and sub-routine return addresses.
+
+Buffer->A temporary storage area in RAM used to hold data while it is being moved from one place to another
+The CPU dumps the entire 50-page document into the print buffer in a fraction of a second and immediately frees itself up for other tasks. The printer then pulls the pages from this buffer slowly, one by one.
+
+Buffer/Page Cache->A dedicated pool of memory in RAM that keeps copies of disk blocks in RAM long after a process finishes using them. 
+              It exists so that future requests for the exact same data can be served instantly without touching the disk again.
+
+              First data is copied from disk to page cache(kernel space) then depending on how the application requested it, it is copied into user space
+              1)destination buffer allocated on Heap
+              2)Stack
+
+        Modern systems uses mmap-> The application receives a memory pointer. When the application reads from or writes to that pointer, it is interacting directly with the Page Cache.
+
+
+
+Unused-> empty slot in PCB
+Embryo-> process is currently being created but isn't fully initialized yet(initializating PCB, setting address space)
+Runnable-> ready to run
+Running-> running on CPU
+Sleeping-> The process is waiting for some event/resource and therefore cannot currently run
+Zombie-> child process can exit() but parent still alive so child becomes zombie when parent exit() child becomes Unused
+
+
+user requests malloc(10) => malloc makes call to (kernel allocator) sbrk(4096) => next malloc(20) no need for sbrk call manage from 4096 chunk
+so we avoid many syscalls 
+
+A process does not load all of its virtual address space into physical RAM at once. It only takes up as much physical RAM as the data it currently needs (known as its working set).
+OS code contains interrupt and syscalls handlers , memory management code, filesystem code
+OS stack is used to save context during context switch
+
+# GDT (for permissions and limit)
+since many processes are running at a time the GDT acts as the security fences separating them
+contains CS,DS,SS entry for each process
+When the CPU core switches from working on Spotify to the Web Browser, it simply changes the CS,DS,SS register index to Browser's one
+
+In multisegment mode the 5 segemnts are scattered, can Share code segments to save memory
+Unlike heap memory allocator, OS can do compaction: copy all allocated regions contiguously, update segment base and bound registers 
+
+
+

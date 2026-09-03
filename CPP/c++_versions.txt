@@ -1,0 +1,23 @@
+C++ 17
+
+1)Static inline in class
+2)shared_mutex
+3)Copy elison
+4)
+
+
+
+
+
+
+
+
+
+
+
+
+C++ 20 
+
+1)Couroutines
+3)jthread
+4)binary semaphores

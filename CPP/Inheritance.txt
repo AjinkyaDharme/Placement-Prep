@@ -115,3 +115,33 @@ This is a notable, special-case exception to the general inheritance rule that a
 with virtual inheritance, the most-derived class is specifically allowed (and required) to reach past its immediate bases to construct the shared virtual base directly.
 
 Classes that inherit a virtual base end up needing a vtable/__vptr
+
+
+class A {
+public:
+    A(int a) { cout << a; }
+};
+
+class B : virtual public A {
+public:
+    B(int b) : A(4) { cout << b; }
+};
+
+class C : virtual public A {
+public:
+    C(int c) : A(5) { cout << c; }
+};
+
+class D : public B, public C {
+public:
+    D() : C(2), B(1), A(0) {
+        cout << "D";
+    }
+};
+
+Ans=>012D
+
+Who constructs A?
+The most-derived class is responsible for constructing virtual base classes means D constrcuts A using A(0)
+
+The base-class construction order is determined by the declaration order, not the initializer-list order.(class D : public B, public C)

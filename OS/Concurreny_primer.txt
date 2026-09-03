@@ -1,0 +1,126 @@
+UMA (Uniform Memory Access) gives all processors equal access time to a single shared memory, 
+while NUMA (Non-Uniform Memory Access) assigns local memory to specific processors for faster access with variable latency for remote memory.
+
+thread t1(func_name,parameters)
+
+t1.join() ==> main thread waits here to fully complete t1 execution 
+t1.detach() ==> main thread will not wait and continue its execution
+
+if we dont write any 2 of the above then crash may happen if main exits while t1 still executing(runtime error)
+writing .detach() ensures that if main exits then t1 will be killed 
+
+instruction scheduling / reordering
+for the current thread, reads and writes can be moved by compiler to avoid pipeline stalls or improve locality
+
+Compiler may reorder/eliminate operations when permitted by lang. rules
+CPU may execute instructions out of order
+Store buffers/caches
+
+
+                Synchronization
+                       │
+              ┌────────┴────────┐
+              ↓                 ↓
+           Blocking          Lockless
+
+
+Deadlock vs Livelock
+
+Unlike a deadlock, the processes are not blocked or sleeping; they are actively running and consuming CPU cycles
+Livelock continuously try to backoff and retry so operations are happening there continuously while in deadlock no operation after it stucks
+
+mutex: wait + don't consume CPU continuously
+spinlock: wait + actively consume CPU
+
+Why spinlocks?
+
+Suppose the critical section is extremely short
+Thread A gets lock
+     ↓
+does 20 CPU instructions
+     ↓
+releases lock
+
+If Thread B gets blocked by the OS, there may be significant overhead:
+context switch
+scheduler
+wake-up
+context switch
+
+It might be cheaper for Thread B to simply spin for a tiny amount of time
+mutex is implemented via hybrid, spin for some time and after that thread is put to sleep
+
+Spinlocks are blocking
+Blocking: A thread might wait indefinitely for another thread, If the thread holding the lock is suspended by the operating system : If the thread holding the lock is suspended by the operating system (e.g., due to a page fault or context switch), all other threads waiting for that lock are completely stalled,  std::mutex
+
+Lock-free: The system as a whole is guaranteed to make progress Even if one thread gets delayed, At least some thread keeps making progress. individual threads can suffer from starvation completely avoids mutual exclusion locks. Instead, it uses low-level hardware atomic instructions like Compare-And-Swap (CAS) inside a retry loop. Ex. lock-free stack
+Wait-free: Every individual operation is guaranteed to finish within a bounded number of steps
+
+
+
+
+
+# False Sharing
+
+Readers-Writer lock
+0 or more readers
+OR
+1 writer
+but NOT readers + writer simultaneously
+
+volatile: This memory can change, so don't optimize away accesses to it.
+Memory-mapped I/O (MMIO): Hardware devices can expose registers at particular memory addresses.
+
+void write(int* t){
+    *t = 2;
+    *t = 42;
+}
+
+For ordinary memory, the compiler can often optimize this and remove *t=2;
+but if t points to hardware register then it could mean => send command 2 to hardware(start device) then send command 42 to hardware(clear interrupt)
+the compiler won't reorder volatile accesses relative to other volatile accesses.
+volatile doesnt guarantee atomicity
+
+
+In C++, a spurious wait (commonly referred to as a spurious wakeup) occurs when a thread blocks on a std::condition_variable but wakes up without receiving an explicit signal (notify_one() or notify_all()) from another thread.
+Why spurious wakeup:
+Between the time a condition variable is signaled and the sleeping thread actually schedules to run, another thread may sneak in, acquire the mutex, alter the shared state, and release the lock. The original thread wakes up to find the work already gone.
+
+std::atomic is preferred over a std::mutex for simple operations like x++
+Ans=>Atomics compile down to a single, CPU-level instruction.
+    Mutexes require operating system intervention to manage thread blocking.
+    Atomics never put a thread to sleep.
+    Mutexes cause CPU context switches, which waste time.
+
+
+
+
+
+
+
+
+# CAS
+std::atomic<int> counter{0};
+int processed = counter.exchange(0);
+
+read counter and put in processed ; counter=0
+
+# TAS
+
+std::atomic_flag af;
+
+void lock() {
+    while (af.test_and_set()) {
+    }
+}
+
+void unlock() {
+    af.clear();
+}
+
+
+
+
+
+
+

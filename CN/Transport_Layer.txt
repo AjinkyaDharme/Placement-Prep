@@ -1,0 +1,32 @@
+# TCP
+TCP segment=TCP header + application data
+Byte Streaming 
+Data to be sent is converted to bytes and sent over in segments(collection of bytes)
+Uses SYN SYN-ACK ACK for connection establishment
+Full duplex channel (both side can send receive data)
+Piggybacking (when acknowledgement is sent then some data can also be sent with it)
+Error control using checksum
+Flow control (Window size if size of data the sender of the header can accept in its Buffer)
+Congestion control (Go Back N, Selective Repeat)
+Start with random sequence number and give contiguous number to subsequent bytes
+acknowledgement number sent to sender is 1+last seq number accepted by  it is itself sent in TCP segment
+
+Hlen is header length (HLEN*4)
+SYN flag is set to 1 in first msg and FIN flag is set to 1 in final termination msg
+MSS is the maximum segment size that can be sent at a time
+MSS specifies the maximum amount of TCP payload data that can be carried in one TCP segment.
+
+SYN       → consumes 1 seq number
+Data      → consumes number of bytes
+FIN       → consumes 1
+Pure ACK  → consumes 0
+
+
+Why video calls use UDP?
+
+in TCP if packet 1 is lost or delayed in transit, Packets 2, 3, and 4 cannot move forward.
+The operating system forces the later packets to wait in a buffer until Packet 1 is successfully retransmitted and arrives.
+This is called Head of line blocking
+
+
+

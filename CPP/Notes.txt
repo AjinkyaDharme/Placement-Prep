@@ -146,3 +146,331 @@ int main()
 
 
 
+class A {
+public:
+    virtual void foo(int x = 1) {
+        std::cout << x;
+    }
+};
+
+class B : public A {
+public:
+    virtual void foo(int x = 2) {
+        std::cout << x;
+    }
+};
+
+A* b = new B();
+b->foo();
+
+Ans=>1
+Virtual function → runtime binding
+Default argument → compile-time binding
+
+
+To print the memory address of a char variable or an element in a char array in C++, you must cast the pointer to a void* or const void* when passing it to std::cout.
+This happens because std::ostream treats a char* as a pointer to a null-terminated C-style string. It will print characters continuously from that memory location until it crashes or hits a null terminator (\0), resulting in random garbage text
+
+
+
+
+class Player {
+public:
+    Player()  { std::cout << "Born!\n"; }
+    ~Player() { std::cout << "Died!\n"; } // Destructor
+};
+int main() {
+    // C++ Way (Correct)
+    Player* p1 = new Player(); // Prints "Born!"
+    delete p1;                 // Prints "Died!" and frees memory
+
+    // C Way (Dangerous for C++ Objects)
+    Player* p2 = (Player*)malloc(sizeof(Player)); // Allocates raw bytes; NO "Born!"
+    free(p2);                                      // Frees bytes; NO "Died!" (Leak risk!)
+    
+    return 0;
+}
+
+delete is a C++ operator that calls object destructors, while free() is a C standard library function that only deallocates raw memory blocks.
+
+
+
+# Explicit keyword 
+
+By default, if a class has a constructor that can be called with a single argument, the C++ compiler treats it as a conversion constructor
+#include <iostream>
+
+class Wallet {
+public:
+    int dollars;
+    // Conversion constructor (takes a single argument)
+    Wallet(int amount) : dollars(amount) {} 
+};
+void printWallet(Wallet w) {
+    std::cout << "Wallet has: " << w.dollars << " dollars.\n";
+}
+int main() {
+    // The compiler silently converts '42' (int) into a 'Wallet' object!
+    printWallet(42); 
+    
+    // This also works implicitly
+    Wallet myWallet = 100; 
+}
+
+
+
+# Function signature
+unique identifier that the compiler uses to distinguish a function
+
+Function name
+Number, order, and types of parameters
+CV-qualifiers (like const or volatile) if the function is a class member
+Ref-qualifiers (like & or &&) if the function is a class member
+
+
+# Free vs delete
+std::string object
+STEP 1: Allocation
+[ String Object Box ] -> Holds: Pointer, Capacity, Length (e.g., 32 bytes total)
+
+STEP 2: Construction
+[ String Object Box ] ----(points to)---> [ Dynamic Text Buffer: "Hello World..." ]
+
+When you call delete on an object, it reverses the creation process perfectly in two steps:
+Step A (The Destructor): It calls the object's destructor. The destructor knows exactly how the object was built. In our std::string example, the destructor frees the Dynamic Text Buffer.
+Step B (The Memory Release): It releases the String Object Box itself back to the operating system.
+
+free() is a legacy C function. It knows absolutely nothing about C++ classes, constructors, or destructors. It only knows about raw memory addresses and byte sizes.
+Step A (The Destructor): Bypassed entirely. free() does not call the destructor.
+Step B (The Memory Release): It immediately wipes out the String Object Box.
+
+
+struct Player {
+    int health;
+    
+    // Custom constructor wipes out the implicit default constructor
+    Player(int h) { health = h; } 
+};
+
+int main() {
+    Player team[5]; // ❌ Compilation error: No matching constructor for initialization
+}
+
+If you create an array of class or struct objects, the default constructor of that class is automatically called for every single element, 
+regardless of where the array is declared. If the class does not have a valid default constructor, the code will fail to compile.
+
+
+class A {
+public:
+    virtual void f(A* x) {
+        cout << "A";
+    }
+};
+
+class B : public A {
+public:
+    void f(A* x) override {
+        cout << "B";
+    }
+};
+
+A* p = new B;
+A* arg = new B;
+p->f(arg);
+
+p->f(arg)
+   │
+   ├── overload resolution → f(A*)       [compile time]
+   │
+   └── virtual dispatch → B::f(A*)       [runtime]
+
+
+
+
+#include <bits/stdc++.h>
+using namespace std;
+
+class Spell {
+public:
+    virtual ~Spell() {}
+    virtual string revealScrollName() = 0;
+};
+
+class Fireball : public Spell {
+private:
+    int power;
+
+public:
+    Fireball(int power) : power(power) {}
+
+    void revealFirepower() {
+        cout << "Fireball: " << power << endl;
+    }
+
+    string revealScrollName() override {
+        return "Fireball";
+    }
+};
+
+class Frostbite : public Spell {
+private:
+    int power;
+
+public:
+    Frostbite(int power) : power(power) {}
+
+    void revealFrostpower() {
+        cout << "Frostbite: " << power << endl;
+    }
+
+    string revealScrollName() override {
+        return "Frostbite";
+    }
+};
+
+class Thunderstorm : public Spell {
+private:
+    int power;
+
+public:
+    Thunderstorm(int power) : power(power) {}
+
+    void revealThunderpower() {
+        cout << "Thunderstorm: " << power << endl;
+    }
+
+    string revealScrollName() override {
+        return "Thunderstorm";
+    }
+};
+
+class WaterSpell : public Spell {
+private:
+    int power;
+
+public:
+    WaterSpell(int power) : power(power) {}
+
+    void revealWaterpower() {
+        cout << "WaterSpell: " << power << endl;
+    }
+
+    string revealScrollName() override {
+        return "WaterSpell";
+    }
+};
+
+class SpellJournal {
+public:
+    string journal = "AruTaVae";
+};
+
+void counterspell(Spell *spell) {
+
+    // Check whether the spell is Fireball
+    Fireball* fireball = dynamic_cast<Fireball*>(spell);
+
+    if (fireball != nullptr) {
+        fireball->revealFirepower();
+        return;
+    }
+
+    // Check whether the spell is Frostbite
+    Frostbite* frostbite = dynamic_cast<Frostbite*>(spell);
+
+    if (frostbite != nullptr) {
+        frostbite->revealFrostpower();
+        return;
+    }
+
+    // Generic spell
+    string spellName = spell->revealScrollName();
+
+    cout << spellName << endl;
+
+    string journal = "AruTaVae";
+
+    int n = spellName.size();
+    int m = journal.size();
+
+    // LCS DP
+    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
+
+    for (int i = 1; i <= n; i++) {
+        for (int j = 1; j <= m; j++) {
+
+            if (spellName[i - 1] == journal[j - 1]) {
+                dp[i][j] = 1 + dp[i - 1][j - 1];
+            }
+            else {
+                dp[i][j] = max(dp[i - 1][j],
+                               dp[i][j - 1]);
+            }
+        }
+    }
+
+    cout << dp[n][m] << endl;
+}
+
+int main() {
+
+    int T;
+    cin >> T;
+
+    while (T--) {
+
+        string type;
+        int power;
+
+        cin >> type >> power;
+
+        Spell* spell;
+
+        if (type == "fire") {
+            spell = new Fireball(power);
+        }
+        else if (type == "frost") {
+            spell = new Frostbite(power);
+        }
+        else if (type == "water") {
+            spell = new WaterSpell(power);
+        }
+        else if (type == "thunder") {
+            spell = new Thunderstorm(power);
+        }
+
+        counterspell(spell);
+
+        delete spell;
+    }
+
+    return 0;
+}
+
+
+
+
+
+struct Base {
+    virtual void print(int x = 10) {
+        cout << "Base:" << x << endl;
+    }
+};
+
+struct Derived : Base {
+    void print(int x = 20) override {
+        cout << "Derived:" << x << endl;
+    }
+};
+
+int main() {
+    Base* p = new Derived();
+    p->print();
+    delete p;
+    return 0;
+}
+
+Ans=>Derived:10
+p is a Base*, so the default argument x = 10 is chosen at compile time from Base.
+print() is virtual, so the function implementation is chosen at runtime.
+Therefore, Derived::print() executes, but it receives 10.

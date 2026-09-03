@@ -1,0 +1,15 @@
+push_back()
+You give it an already-created object.
+v.push_back({1, "Alice"});
+
+emplace_back()
+You give it the constructor arguments, and the object is constructed directly inside the vector.
+v.emplace_back(1, "Alice");
+
+push_back() inserts an existing object into a container, while emplace_back() constructs the object directly in the container using the provided constructor arguments.
+
+reserve(n): Changes only capacity to at least n. Size remains unchanged. 
+resize(n): Changes size to n. Fills new slots with zero/default values. Capacity unchanged
+assign(n, val): Changes size to n AND fills every single slot with val. Capacity unchanged
+
+resize() modifies the vector while preserving existing data, whereas assign() completely wipes out the old data and overwrites the entire vector.
