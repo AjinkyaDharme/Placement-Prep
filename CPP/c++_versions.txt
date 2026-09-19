@@ -3,13 +3,7 @@ C++ 17
 1)Static inline in class
 2)shared_mutex
 3)Copy elison
-4)
-
-
-
-
-
-
+4)std::variant
 
 
 
@@ -21,3 +15,11 @@ C++ 20
 1)Couroutines
 3)jthread
 4)binary semaphores
+5)consteval
+
+
+c++26
+
+1)std::hive
+2)std::simd
+3)std::linalg

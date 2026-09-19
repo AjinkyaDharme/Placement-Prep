@@ -1,0 +1,100 @@
+# Types of Join
+
+1)Inner Join
+2)Left Join/Left Outer Join
+3)Right Join/Right Outer Join
+4)Full Outer Join
+5)Cross Join
+* Natural Join (equi-join same named columns)
+avoided as if 2 columns have same name then issue
+
+
+Relational DBMS -> PostgreSQL, MySQL, Oracle, SQL Server.  (Data is stored in form of tables)
+Non Relational DBMS -> MongoDB, Redis, Cassandra (stored as JSON documents, key-value pairs, graphs)
+
+PostgreSQL is RDBMS , it is the engine that reads, understands, and safely modifies that file.
+Database files are stored in a highly optimized, binary format PostgreSQL acts as a translator. It takes your human-readable commands (SQL queries) and looks up the exact bits of data inside that file.
+ACID
+Indexing 
+Crash Recovery
+
+Subqueries 
+1)unrelated (inner executes independently)
+SELECT ...
+FROM A
+WHERE x > (
+    SELECT ...
+    FROM B
+);
+
+2)corelated 
+SELECT ...
+FROM A
+WHERE x > (
+    SELECT ...
+    FROM B
+    WHERE B.y = A.y
+);
+
+A Common Table Expression (CTE) is basically a temporary named result set that you create at the beginning of a SQL query and then use like a table.
+
+A recursive query in SQL is a query where the result of the query is fed back into the same query repeatedly to generate more rows.
+CEO
+ ├── Manager A
+ │    ├── Employee 1
+ │    └── Employee 2
+ │
+ └── Manager B
+      └── Employee 3
+
+employee_id | name       | manager_id
+------------|------------|-----------
+1           | CEO        | NULL
+2           | Manager A  | 1
+3           | Manager B  | 1
+4           | Employee 1 | 2
+5           | Employee 2 | 2
+6           | Employee 3 | 3
+
+You could recursively find everyone below the CEO.
+WITH RECURSIVE hierarchy AS (
+
+    -- Base: start with CEO
+    SELECT employee_id, name, manager_id
+    FROM employees
+    WHERE manager_id IS NULL
+
+    UNION ALL
+
+    -- Recursive: find employees reporting to
+    -- employees already found
+    SELECT e.employee_id, e.name, e.manager_id
+    FROM employees e
+    JOIN hierarchy h
+        ON e.manager_id = h.employee_id
+)
+
+SELECT *
+FROM hierarchy;
+
+
+ALTER
+1)add a new attribute/remove to a table
+
+Views
+1)Virtual rerun the query everytime doesnt store anything
+2)Materialized stores result of query if underlying table changes need to refesh to reflect changes
+
+
+Integrity constraints
+not null, primary key, unique, check(cond), default, referential Integrity
+
+
+foreign key (team_id) references team (team_id)
+
+if we insert player using team_id not present in team relation then it is rejected null values allowed
+if we delete a team it is rejected since player is referencing it
+solution 1)on delete set null(set player record to null referencing that team)   2)on delete cascade (delete player record referencing that team)
+
+
+

@@ -474,3 +474,51 @@ Ans=>Derived:10
 p is a Base*, so the default argument x = 10 is chosen at compile time from Base.
 print() is virtual, so the function implementation is chosen at runtime.
 Therefore, Derived::print() executes, but it receives 10.
+
+class Dummy {
+    int x, y, z;
+public:
+    Dummy(int x = 0, int y = 1) {
+        x = x + 2;       // here the variables are local function parameters not member variables 
+        y = y + 3;
+        z = x + y;
+    }
+
+
+    Dummy(int x = 0, int y = 1): x(x+2), y(y+3) { 
+        z = x + y;    // here x,y are local function parameters but member variables are initialized properly
+    }
+
+    void print() {
+        std::cout << z << x << y;   // prints z correct value and 2 garbage values
+    }
+};
+
+
+
+# Three ways your C++ move silently becomes a copy. 
+
+1. The object is const.
+
+    const Buffer b;
+    Buffer c = std::move(b);   // this copies
+
+std::move on a const object gives you a const rvalue. Your move constructor takes a non-const Buffer&&, so it cannot accept it. The copy constructor can. Copy.
+
+2. You wrote a destructor.
+
+    struct Buffer {
+        int* data;
+        ~Buffer() { delete[] data; }
+    };
+
+Declaring a destructor stops the compiler generating a move constructor. Copies are still generated, so it compiles and runs fine, and every move is a deep copy. Declaring a copy constructor does the same thing.
+
+Fix: Buffer(Buffer&&) = default.
+
+3. Your move is not noexcept.
+
+    Buffer(Buffer&&);            // vector will copy this
+    Buffer(Buffer&&) noexcept;   // vector will move this
+
+When a vector grows it has to relocate its elements. It only uses your move if the move is noexcept. Otherwise it copies, because a throwing move mid-reallocation would leave the vector in a broken state.

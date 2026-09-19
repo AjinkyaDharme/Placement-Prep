@@ -31,8 +31,6 @@ Buffer/Page Cache->A dedicated pool of memory in RAM that keeps copies of disk b
 
         Modern systems uses mmap-> The application receives a memory pointer. When the application reads from or writes to that pointer, it is interacting directly with the Page Cache.
 
-
-
 Unused-> empty slot in PCB
 Embryo-> process is currently being created but isn't fully initialized yet(initializating PCB, setting address space)
 Runnable-> ready to run
@@ -56,5 +54,44 @@ When the CPU core switches from working on Spotify to the Web Browser, it simply
 In multisegment mode the 5 segemnts are scattered, can Share code segments to save memory
 Unlike heap memory allocator, OS can do compaction: copy all allocated regions contiguously, update segment base and bound registers 
 
+OS tells hardware where the kernel stack is, OS sets up an entry in GDT that contains location of TSS
+
+## Interrupt Handling ##
+When interrupt appears Hardware changes SS and ESP according to the TSS->Hardware changes CS and EIP to the one pointed by IDT entry
+A kernel stack is typically unique per thread but they share the process's address space, heap, code, globals
+if a process is running in user mode it is using its user stack space now when context switch happes due to interrupt or sycall the process moves to kernel mode 
+it saves its current state (cs,eflags,eip,regsiters,ss,esp) into its kernel stack then run another process kernel stack to restore process 2 state then moves to user mode 
+now when the second process gets context switched it goes to kernel mode saves its current state on its kernel stack then the earlier process state is restored from kernel stack then process moves to user mode to continue running
+
+ interrupts are enabled during syscalls
+                  CPU
+                   │
+        ┌──────────┴──────────┐
+        │                     │
+   Memory access          IN / OUT
+        │                     │
+        ↓                     ↓
+Physical address          I/O port
+        │                     │
+   ┌────┴────┐                ↓
+   ↓         ↓              Device
+  RAM       MMIO
 
 
+Physical address space
+0 GB
+│
+├───────────────┐
+│               │
+│   RAM         │ 16 GB
+│               │
+├───────────────┘
+│
+│ unused / holes
+│
+├── MMIO regions ──→ GPU
+├── MMIO regions ──→ Network card
+├── MMIO regions ──→ other devices
+│
+│
+└────────────────── 1 TB

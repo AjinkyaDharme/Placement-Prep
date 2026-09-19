@@ -45,3 +45,53 @@ bool validate(int x, int y, std::function<bool(int, int)> fcn);
 std::function only supports implicit-dereference calling (fcn()), not explicit dereference
 
 auto fcnPtr{ &foo }; // clean, but hides the details of the signature
+
+
+# lambdas (effectively a functor)
+
+functor => object that can be called like a function, achieved by overloading operator ()
+#include <iostream>
+
+// Defining the functor
+struct Multiplier {
+    // Overloading the () operator
+    int operator()(int a, int b) {
+        return a * b;
+    }
+};
+
+int main() {
+    Multiplier multiply; // 1. Create an instance of the struct
+    int result = multiply(5, 4); // 2. Call the object like a function
+    std::cout << "Result: " << result << std::endl; // Outputs 20
+    return 0;
+}
+
+std::sort(numbers.begin(), numbers.end(), std::greater<int>());   // std::greater functor
+
+
+int tax_rate = 5;
+auto add_tax = [tax_rate](int price) { 
+    return price + tax_rate; 
+};
+int final_price = add_tax(100); // Calling it
+ 
+ 
+// The compiler auto-generates a class like this:
+class AnonymousLambdaFunctor {
+    int tax_rate; // Captured variable becomes a member variable
+public:
+    AnonymousLambdaFunctor(int rate) : tax_rate(rate) {}
+    
+    int operator()(int price) const { // Overloaded operator()
+        return price + tax_rate;
+    }
+};
+
+// And instantiates it like this:
+AnonymousLambdaFunctor add_tax(tax_rate);
+int final_price = add_tax(100);
+
+
+
+

@@ -1,0 +1,28 @@
+fopen(), it will NOT be automatically closed by C++ code cleanup however OS will forcefully close it but 
+Because the OS forces it closed rather than C++, any data left sitting in the application's internal buffer might never get written to the disk, leading to data loss or file corruption.
+
+# File streams
+
+ifstream (read only)
+ofstream (open & write)  creates new one if one doesn't exist 
+fstream (read & write) need to manage file pointer to properly read and write
+
+# The buffer
+buffer is flushed automatically when it gets fulled or can use endl explicitly;
+buffering happens at 2 layers
+1)user space (filebuf)
+2)page cache 
+
+
+
+std::ofstream, std::ifstream, std::fstream  uses RAII
+When main() ends, the stream object's destructor is automatically triggered. This destructor flushes any remaining data from memory buffers to your hard drive and securely closes the file.
+
+While letting main() handle std::ofstream cleanup is safe for short scripts, manually calling .close() is still a best practice for a couple of reasons:
+1)Files stay locked by your program as long as the stream object is alive. If your main() function runs for a long time after writing to a file, other programs won't be able to access that file until main() finishes completely.
+2)The .close() function can fail (for example, if the disk fills up while flushing data) Closing it manually allows you to check if the write was actually successful before moving on.
+
+# File descriptor
+Every time a program opens a file, the OS allocates a small integer entry (the descriptor) to track it.(only 1024 files can be opened at a time)
+
+

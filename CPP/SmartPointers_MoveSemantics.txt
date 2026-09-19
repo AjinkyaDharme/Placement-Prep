@@ -1,0 +1,54 @@
+non-const lvalue refs only bind to modifiable lvalues; const lvalue refs bind to anything; rvalue refs only bind to rvalues.
+int&& rref{ 5 };
+rref = 10; // ✅ allowed — modifying the temporary through the reference
+
+int&& ref{ 5 };
+fun(ref); // this calls fun(const int&) — the lvalue version!
+To force it to be treated as an rvalue (and invoke the rvalue-reference overload), you need std::move()
+
+Buffer foo() {
+    Buffer x;
+    return x;
+}
+the compiler will generally try, in this order:
+1)Copy elision — construct the result directly, if possible.
+2)Otherwise, because x is a local variable that is going out of scope, C++ can treat it as an rvalue for overload resolution, so the move constructor is preferred.
+3)If no move constructor exists, it can fall back to the copy constructor.
+
+# Unique ptr
+
+copy construction and copy assignment are explicitly disabled
+std::unique_ptr<Resource> res1{ new Resource() };
+std::unique_ptr<Resource> res2{ res1 };            // ❌ compile error — copying disabled!
+std::unique_ptr<Resource> res3{ std::move(res1) }; // ✅ ok — moves ownership from res1 to res3
+
+Passing std::unique_ptr to functions
+If the function just needs to use the resource (not own it), pass the raw underlying resource, e.g. via ptr.get(), or pass the unique_ptr by reference — don't force the caller to think about "what smart pointer type does this need."
+If the function should take ownership, accept the unique_ptr by value — the caller must explicitly std::move() it in, since copying is disabled.
+
+Returning std::unique_ptr from functions automatically moved
+
+auto ptr{ std::make_unique<Fraction>(3, 5) }; // constructs a Fraction(3,5), wrapped in a unique_ptr
+
+# Shared ptr
+std::shared_ptr actually holds two pointers:A pointer to the managed resource itself. A pointer to a shared control block
+The reference count counts shared_ptr owners, not raw pointers
+
+Resource* res{ new Resource };
+std::shared_ptr<Resource> ptr1{ res };
+std::shared_ptr<Resource> ptr2{ res }; // ❌ DANGER — created independently, from the raw pointer directly!
+
+This is broken! Since ptr1 and ptr2 were each constructed separately from the same raw pointer, they have no knowledge of each other each thinks it's the sole owner. 
+When one of them goes out of scope, it deletes the resource, believing it's the last owner. When the other later goes out of scope, it tries to delete the already-deleted resource undefined behavior, likely a crash.
+This happens because each gets its own separate control block
+
+
+auto ptr1{ std::make_shared<Resource>() };
+normally, the managed object and its control block require two separate memory allocations. std::make_shared() can combine these into a single allocation, which is measurably faster
+
+
+
+
+
+
+

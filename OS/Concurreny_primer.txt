@@ -1,14 +1,6 @@
 UMA (Uniform Memory Access) gives all processors equal access time to a single shared memory, 
 while NUMA (Non-Uniform Memory Access) assigns local memory to specific processors for faster access with variable latency for remote memory.
 
-thread t1(func_name,parameters)
-
-t1.join() ==> main thread waits here to fully complete t1 execution 
-t1.detach() ==> main thread will not wait and continue its execution
-
-if we dont write any 2 of the above then crash may happen if main exits while t1 still executing(runtime error)
-writing .detach() ensures that if main exits then t1 will be killed 
-
 instruction scheduling / reordering
 for the current thread, reads and writes can be moved by compiler to avoid pipeline stalls or improve locality
 
@@ -58,8 +50,6 @@ Wait-free: Every individual operation is guaranteed to finish within a bounded n
 
 
 
-
-
 # False Sharing
 
 Readers-Writer lock
@@ -91,9 +81,6 @@ Ans=>Atomics compile down to a single, CPU-level instruction.
     Mutexes require operating system intervention to manage thread blocking.
     Atomics never put a thread to sleep.
     Mutexes cause CPU context switches, which waste time.
-
-
-
 
 
 

@@ -9,6 +9,14 @@ Constant function parameters.
 Constant objects whose initializers are non-constants or runtime constants.
 return value of function isn't known until runtime
 
+
+const vs consteexpr vs consteval
+
+constexpr on variables guarantees they are initialised at compile time, on functions if we pass it compile time args it exe at compile time else at runtime
+consteval is used only with functions , removes fallback behaviour of constexpr
+
+
+
 const/constexpr variables must be initialized:
 constexpr variables require an initializer that can be evaluated at compile-time
 int main(){
@@ -104,3 +112,5 @@ Function parameters cannot be declared as constexpr, since their initialization 
  a constexpr function may be evaluated at either compile-time (if eligible) or runtime. 
  To be eligible for compile-time execution, all arguments must be constant expressions.
  
+
+

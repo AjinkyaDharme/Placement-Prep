@@ -1,0 +1,30 @@
+A software thread is an abstraction provided by an operating system (OS) or a runtime environment to allow concurrent execution within a process
+
+thread t1(func_name,parameters)
+
+t1.join() ==> main thread waits here to fully complete t1 execution 
+t1.detach() ==> main thread will not wait and continue its execution
+
+if we dont write any 2 of the above then crash may happen if main exits while t1 still executing(runtime error)
+writing .detach() ensures that if main exits then t1 will be killed 
+
+Destructors for local objects inside the detached thread's function will not be called when thread is killed
+std::exit() is responsible for cleaning up global objects and static variables in the main thread.However, it does not look at or notify running background threads
+
+struct LocalResource {
+    ~LocalResource() {
+        std::cout << "Resource Destroyed" << std::endl; // Never runs!
+    }
+};
+
+void background_worker() {
+    LocalResource res; // Local object on the detached thread's stack
+    std::this_thread::sleep_for(std::chrono::seconds(5)); // Simulating work
+}
+
+int main() {
+    std::thread t(background_worker);
+    t.detach(); 
+    return 0; // main exits instantly. Thread is killed, destructor skipped!
+}
+
