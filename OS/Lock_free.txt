@@ -84,21 +84,27 @@ Ans=>Atomics compile down to a single, CPU-level instruction.
 
 
 
-
-
-# CAS
+# Exchange
 std::atomic<int> counter{0};
 int processed = counter.exchange(0);
 
 read counter and put in processed ; counter=0
 
-# TAS
+
+# FAA
+std::atomic<int> x{10};
+int old = x.fetch_add(5);
+
+old = 10
+x   = 15
+
+
+# TAS (spinlock)
 
 std::atomic_flag af;
 
 void lock() {
-    while (af.test_and_set()) {
-    }
+    while (af.test_and_set()) {}
 }
 
 void unlock() {
@@ -106,8 +112,30 @@ void unlock() {
 }
 
 
+# CAS
+
+std::atomic<int> x{10};
+int expected = 10;
+bool success = x.compare_exchange_strong(expected, 20);
+
+so x becomes 20 & success becomes true
+
+if instead std::atomic<int> x{15};
+then x stays 15 & return becomes false & expected becomes 15 
+
+    
 
 
 
 
+
+# Total Store Order 
+
+the store buffer sits directly between the processor pipeline and the L1 cache
+so when we write it sits in store buffer first, reads are first served from that buffer 
+only writes are observed in order, reads can be out of order
+
+    $$ Fences 
+    Flush the store buffer before continuing (complete all reads,writes)
+    
 

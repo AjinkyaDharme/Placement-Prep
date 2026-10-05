@@ -10,6 +10,10 @@ Flow control (Window size if size of data the sender of the header can accept in
 Congestion control (Go Back N, Selective Repeat)
 Start with random sequence number and give contiguous number to subsequent bytes
 acknowledgement number sent to sender is 1+last seq number accepted by  it is itself sent in TCP segment
+Seq no. counts bytes
+
+
+A socket address is a unique combination of a transport protocol, an IP address, and a port number.
 
 Hlen is header length (HLEN*4)
 SYN flag is set to 1 in first msg and FIN flag is set to 1 in final termination msg
@@ -29,4 +33,48 @@ The operating system forces the later packets to wait in a buffer until Packet 1
 This is called Head of line blocking
 
 
+
+# Reliability
+
+1)Forward Error Correction(FEC)  (send redundant data along with msg to recover corruptions)
+
+2)Automatic Selective Repeat(ARQ)  
+    ACK's 
+    RTO 
+    Seq numbers
+
+    a)Stop and Wait (send a packet wait for its ack then send next packet) it is not used bcoz it does fully utilise link bandwidth
+    b)Sliding Window (send many packets in flight)
+
+        a)Go-Back N
+            Suppose 0,1,2,3 are sent & packet 2 is lost, receiver gets 0,1,3 it will discard pkt3, sender retransmits pkt2,3
+            basically it will send ack(2) meaning everything before this has been received properly so sender will send everything after 1
+
+        b)Selective Repeat 
+            If pkt2 is lost receiver buffer subsequent pkts sends ack() just for lost pkt 
+
+TCP combines cumulative ACK semantics with selective/out-of-order buffering behavior
+
+# Flow control
+receiver controlling the sender so that its buffer doesn't overflow. (rwnd)
+
+# Congestion control
+Network capacity
+detect it by pkt loss,duplicate acks,timeouts 
+
+$$ Loss based 
+    Reno uses AIMD
+    CUBIC (based on time elapsed since last pkt loss) (ramps up quickly when far from previous max speed, flattens near it)
+
+    AIMD is too slow during initial connection start 
+
+$$ Delay based (Is the RTT increasing)
+    Vegas (based on RTTmeasured)
+    ECN (explicit congestion notif, routers participate)
+    RED (random ealry detection, routers probabilsitcally marks pkts as queue increases)
+
+
+
+Detecting pkt loss earlier rather waiting for RTO using TCP Fast Retransmit
+After three duplicate ACKs, TCP assumes a packet was likely lost and retransmits without waiting for the timeout.
 

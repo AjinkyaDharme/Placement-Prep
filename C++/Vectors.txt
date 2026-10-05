@@ -2,6 +2,15 @@ push_back()
 You give it an already-created object.
 v.push_back({1, "Alice"});
 
+MyClass obj(10);          // 1. Object explicitly constructed here
+my_vector.push_back(obj); // 2. Copy constructor called to put it in the vector
+
+// 1. Temporary object constructed
+// 2. Move constructor transfers resources into the vector
+// 3. Temporary object destroyed
+my_vector.push_back(MyClass(10)); 
+
+
 emplace_back()
 You give it the constructor arguments, and the object is constructed directly inside the vector.
 v.emplace_back(1, "Alice");

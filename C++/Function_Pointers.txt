@@ -50,7 +50,6 @@ auto fcnPtr{ &foo }; // clean, but hides the details of the signature
 # lambdas (effectively a functor)
 
 functor => object that can be called like a function, achieved by overloading operator ()
-#include <iostream>
 
 // Defining the functor
 struct Multiplier {

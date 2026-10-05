@@ -1,5 +1,21 @@
 A software thread is an abstraction provided by an operating system (OS) or a runtime environment to allow concurrent execution within a process
 
+Simultaneous multithreading (a core can execute 2 hardware threads at a time)
+a pool of OS kernel threads, grabs a user thread from queue, if that user thread blocks the runtime detaches it and put diff user thread onto it
+
+Can we spawn many threads?
+Each kernel thread is allocated 8MB stack size + resources (can lead to Fork bomb)
+High context switching
+
+C++ has 1:1 mapping 
+
+Instead of spawning a thread per job, you represent your work as standard C++ functions or lambdas (std::function<void()>) and push them into a thread-safe queue.
+create a fixed number of std::thread workers (usually matching std::thread::hardware_concurrency())
+
+but spawning many kernel threads might be useful if I/O is done bcoz the kernel thread will go to sleep another kernel thread can run in place of it, when hardware interrupt will come it will run again
+but can use coroutines as the thread doesnt go to sleep, goes again in thread pool and can be reused
+
+
 thread t1(func_name,parameters)
 
 t1.join() ==> main thread waits here to fully complete t1 execution 
@@ -7,6 +23,10 @@ t1.detach() ==> main thread will not wait and continue its execution
 
 if we dont write any 2 of the above then crash may happen if main exits while t1 still executing(runtime error)
 writing .detach() ensures that if main exits then t1 will be killed 
+
+
+If a thread exits without being joined its resources (such as stack space and thread control block) may not be properly cleaned up creating what's sometimes called a "zombie" thread. 
+This can lead to resource leaks in long-running programs particularly in systems with limited resources.
 
 Destructors for local objects inside the detached thread's function will not be called when thread is killed
 std::exit() is responsible for cleaning up global objects and static variables in the main thread.However, it does not look at or notify running background threads
@@ -27,4 +47,129 @@ int main() {
     t.detach(); 
     return 0; // main exits instantly. Thread is killed, destructor skipped!
 }
+
+
+# std::mutex          // blocking call
+m.lock()
+// critical section
+m.unlock()
+
+# mutex try_lock  // non-blocking call
+std::mutex m;
+if (m.try_lock()) {
+    // critical section
+    m.unlock();
+} else {
+    // mutex was already locked
+}
+
+# std::timed_mutex 
+try to wait for 1 seconds else skip 
+if(m.try_lock_for(chrono::seconds(1))){
+    //critical section
+    m.unlock()
+}
+else{}
+
+# std::recursive_mutex 
+same thread which holds mutex can lock it several times 
+f(){
+    m.lock()
+    // do something
+    f()
+    m.unlock();
+}
+
+
+# std::lock_guard<mutex> my_lock(m1)
+uses RAII It locks the std::mutex when it is created and automatically unlocks it when it goes out of scope, preventing deadlocks if exceptions are thrown
+If your code throws an error or exits early through a return statement inside the critical section, a manual .unlock() might never be reached. std::lock_guard guarantees the mutex is freed during stack unwinding. (using try catch block)
+
+# unique_lock<mutex> my_lock(m1)
+uses RAII but we can use .lock() and .unlock() on it which is not possible in lock_guard
+can use defer_lock strategy if we dont want to lock immediately
+
+std::mutex m;
+void foo() {
+    std::lock_guard<std::mutex> lock(m);
+    std::cout << "foo: acquired mutex\n";
+    throw std::runtime_error("Something went wrong!");
+}
+void bar() {
+    std::lock_guard<std::mutex> lock(m);
+    std::cout << "bar: acquired mutex\n";
+}
+int main() {
+    try {
+        foo();
+    }
+    catch (const std::exception& e) {
+        std::cout << "Caught: " << e.what() << '\n';
+    }
+    bar();
+}
+
+# std::condition_variable
+allows running thread to wait on some condition
+acquire mutex using unique_lock (or) lock_guard --> execute wait (wait operation atomically releases mutex & suspend execution of thread) --> when cond var is notified thread is awakened & mutex is atomically reaquired
+thread should check cond & resume waiting if wakeup is spurious 
+
+condition variable cv;
+mutex m;
+long balance = 0;
+
+void addMoney(int money) {
+    lock_guard<mutex>lg(m) ;
+    balance+=money;
+    cout << "Amount Added Current Balance: " << balance << endl;
+    cv.notify_one();
+}
+
+void withdrawMoney(int money) {
+    std:: unique_lock<mutex> ul(m);
+    cv.wait(ul, [] { return (balance != 0) ? true : false; });
+    if(balance>=money) {
+        balance -= money;
+        cout << "Amount Deducted: " << money << endl;
+    }
+    else cout << "Amount Can't Be Deducted, Current Balance Is Less Than " << money << endl; 
+    cout << "Current Balance Is: " << balance << endl;
+}
+
+int main() {
+    thread t1(withdrawMoney, 500);
+    thread t2(addMoney, 500); 
+}
+
+Sleep vs Wait 
+
+SLEEP IS:
+"I'm done with my timeslice, and please dont give me another one for at least n milliseconds." 
+The OS doesn't even try to schedule the sleeping thread until requested time has passed.
+POINTS:
+1. It will keep the lock and sleep.
+2. Sleep is called directly on thread, it is a thread function.
+
+WAIT IS: "I'm done with my timeslice. Don't give me another timeslice until someone calls notify()
+As with sleep(), the OS won't even try to schedule your task unless someone calls notify() (or one of a few other wakeup scenarios occurs).
+POINTS:
+1. It releases the lock and wait.
+2. Wait is on condition variable, it is like there is a condition variable in a thread and wait is applied to that CV but it ends up puting thread in waiting state.
+
+# Fine grained vs coarse grained locking
+
+Coarse-grained locking uses one large lock to protect an entire system, data structure, or large component.
+Fine-grained locking breaks the data structure down and uses multiple smaller locks to protect individual elements or nodes.
+
+# Blocking vs Non-Blocking call
+
+A blocking call makes the current thread wait until the operation can proceed. 
+ex. m.lock()  
+consumer conditional wait in SPSC queue 
+spinlocks (but thread doesnt sleep here)
+
+Non blocking (m.try_lock()) 
+
+
+# Semaphores 
 

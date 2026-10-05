@@ -97,4 +97,9 @@ if we delete a team it is rejected since player is referencing it
 solution 1)on delete set null(set player record to null referencing that team)   2)on delete cascade (delete player record referencing that team)
 
 
+# Triggers
+
+A trigger is a piece of SQL code that the database automatically executes when a specified event happens on a table.(insert, update, delete)
+
+
 

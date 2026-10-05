@@ -1,0 +1,90 @@
+Buffer Pool -> separate region in RAM managed by DBMS , how data moves between disk and RAM
+Storage struc -> how the data is organized on disk (LSM trees, Column stores, Heap files)
+
+                    DATABASE STORAGE
+                          │
+             ┌────────────┴────────────┐
+             │                         │
+        How data is stored        How data is found
+             │                         │
+       ┌─────┼──────┐            ┌─────┼──────┐
+       │     │      │            │     │      │
+     Heap   LSM   Column       Hash   B+Tree Bitmap
+     File   Tree   Store       Index   Index  Index
+
+Column stores is useful in analytical workloads like averaging over values, also column stores compress well if few distinct values using encoding
+
+
+# Page table
+1)maps page frame -> disk page
+2)stores dirty_bit & pin_count
+
+CLOCK(approximating LRU as keeping trakc of latest time when page is touched is expensive)
+Frames as organized as circular buffer
+Maintains a reference bit for each frame
+. Set to 1 when pin count = 0
+Pointer to frame (clock hand)
+if pin count > 0, increment pointer
+if ref. bit = 1, reset and increment
+pointer
+if ref. bit = 0, and pint count = 0,
+select the page
+
+
+
+# Indexing
+B-trees(point & range queries)
+Hash index(point queries), Bitmaps(&,or queries), Bloom filters(existence check)
+
+
+                 INDEX
+                   │
+          ┌────────┴────────┐
+          │                 │
+      Clustered         Non-clustered
+          │                 │
+   Data follows       Data doesn't
+   index order        follow index
+
+                    INDEX
+                   │
+          ┌────────┴────────┐
+          │                 │
+        Dense             Sparse
+          │                 │
+     Entry for          Fewer entries
+     every record       (often page-level)
+
+
+     
+# Joins
+
+1) Nested Loop Join 
+-> Naive 
+-> Block  
+-> Index (use index scan for inner relation)
+
+2) Sort Merge Join
+sort each relation on join keys and emit matching tuples
+
+3)Hash join
+-> Naive (build hash table on smaller relation which fits in RAM then scan larger table and probe the hash table
+-> Grace (when neither has table fits in RAM parition both and write partitions to disk, read matching partitions and hash join each pair)
+
+# Processing Models
+
+1)Materialization
+Evaluate one operation at a time, and materialize intermediate output(write intermediate output to disk)
+
+2)Volcano(pipeline)
+
+Volcano is a pull-based query execution model where each operator exposes a next() interface; a parent repeatedly asks its child for the next tuple, 
+allowing tuples to be pipelined through the operator tree without materializing every intermediate result.
+
+# Selinger Optimizer
+
+selection pushdown
+projections up
+build plans bottom up
+left deep trees(allows output of each operator to be pipelined into next)
+use DP 

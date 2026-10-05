@@ -4,18 +4,22 @@ C++ 17
 2)shared_mutex
 3)Copy elison
 4)std::variant
-
-
-
-
+5)std::string_view
+6)structural binding
 
 
 C++ 20 
 
 1)Couroutines
 3)jthread
-4)binary semaphores
+4)semaphores
 5)consteval
+6)std::integral
+
+C++ 23
+
+std::expected<T,E>
+
 
 
 c++26

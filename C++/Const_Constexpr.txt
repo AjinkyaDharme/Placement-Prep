@@ -10,7 +10,7 @@ Constant objects whose initializers are non-constants or runtime constants.
 return value of function isn't known until runtime
 
 
-const vs consteexpr vs consteval
+const vs constexpr vs consteval
 
 constexpr on variables guarantees they are initialised at compile time, on functions if we pass it compile time args it exe at compile time else at runtime
 consteval is used only with functions , removes fallback behaviour of constexpr
@@ -107,10 +107,6 @@ The constexpr object can be evaluated at runtime or compile-time.
 
 const function parameters are treated as runtime constants (even when the supplied argument is a compile-time constant).
 Function parameters cannot be declared as constexpr, since their initialization value isn’t determined until runtime.
-
-
- a constexpr function may be evaluated at either compile-time (if eligible) or runtime. 
- To be eligible for compile-time execution, all arguments must be constant expressions.
  
 
 

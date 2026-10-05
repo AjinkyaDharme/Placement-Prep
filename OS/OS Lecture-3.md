@@ -96,11 +96,6 @@ Definition: The operating system decides which specific path of execution inside
  	b)
 
 
-
-
-
-
-
 ### OS Lecture-5(File System)
 
 1)Contiguous Allocation--->File metadata stores:(start\_block, length)

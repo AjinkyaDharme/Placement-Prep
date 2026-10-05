@@ -522,3 +522,11 @@ Fix: Buffer(Buffer&&) = default.
     Buffer(Buffer&&) noexcept;   // vector will move this
 
 When a vector grows it has to relocate its elements. It only uses your move if the move is noexcept. Otherwise it copies, because a throwing move mid-reallocation would leave the vector in a broken state.
+
+
+# reinterpret_cast
+
+int number=65;
+char* bytePtr = reinterpret_cast<char*>(&number);
+
+static_cast cannot convert between unrelated pointer types 
