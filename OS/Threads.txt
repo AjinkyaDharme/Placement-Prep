@@ -80,6 +80,12 @@ f(){
     m.unlock();
 }
 
+# std::shared_mutex
+reader-writer lock 
+
+# mutable std::mutex 
+used when we have const member functions & inside it to enable locking & unlocking
+
 
 # std::lock_guard<mutex> my_lock(m1)
 uses RAII It locks the std::mutex when it is created and automatically unlocks it when it goes out of scope, preventing deadlocks if exceptions are thrown
@@ -169,7 +175,20 @@ consumer conditional wait in SPSC queue
 spinlocks (but thread doesnt sleep here)
 
 Non blocking (m.try_lock()) 
-
+CAS,atomic operations(looping continuously)
 
 # Semaphores 
+why?=> Suppose your C++ application has 3 identical hardware devices, and 10 threads want to use them. At most 3 threads should use the devices simultaneously.
+
+
+std::counting_semaphore<5> sem(3);
+sem.acquire();
+sem.release();
+
+Bounded waiting means that after a thread requests entry, there is a finite bound on how many other entries can occur before it gets its turn.
+
+
+
+
+
 

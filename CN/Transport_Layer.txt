@@ -54,7 +54,7 @@ This is called Head of line blocking
             If pkt2 is lost receiver buffer subsequent pkts sends ack() just for lost pkt 
 
 TCP combines cumulative ACK semantics with selective/out-of-order buffering behavior
-
+Selective ACKs (SACK): SACK adds a special option field to the TCP header that lists specific ranges (left edge and right edge) of out-of-order or non-contiguous data blocks that the receiver has safely stored
 # Flow control
 receiver controlling the sender so that its buffer doesn't overflow. (rwnd)
 

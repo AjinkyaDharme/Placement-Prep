@@ -21,6 +21,9 @@ Deadlock vs Livelock
 Unlike a deadlock, the processes are not blocked or sleeping; they are actively running and consuming CPU cycles
 Livelock continuously try to backoff and retry so operations are happening there continuously while in deadlock no operation after it stucks
 
+• Starvation-free: Every thread eventually succeeds.
+• Wait-free: Every thread succeeds in a strict, bounded number of steps
+
 mutex: wait + don't consume CPU continuously
 spinlock: wait + actively consume CPU
 
@@ -138,4 +141,9 @@ only writes are observed in order, reads can be out of order
     $$ Fences 
     Flush the store buffer before continuing (complete all reads,writes)
     
+
+# ABA problem
+
+A thread reads value A, another thread changes it to B and back to A, the first thread doesn't detect the change
+cause algorithm failures in lock-free data structures using compare-and-exchange operations. If the shared value represents a node in a linked list, Thread 1 might incorrectly assume that the node hasn't been removed and re-added, leading to a corrupted list.
 

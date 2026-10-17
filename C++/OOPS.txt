@@ -100,6 +100,8 @@ If your class manages dynamic memory allocation (like pointers allocating heap m
 This leads to errors like data corruption or double-free crashes. In such cases, you must write a custom copy constructor to perform a deep copy, which allocates entirely separate memory for the new object and duplicates the actual values.
 
 # Copy elison C++17
+compiler optimization that constructs an object directly in its final memory destination, skipping any intermediate copy or move operations
+
 Fraction f1{ Fraction{3,5} };
 compiler optimizes 2 calls to constructor (normal constructor and copy constructor) into 
 1 call to just constructor

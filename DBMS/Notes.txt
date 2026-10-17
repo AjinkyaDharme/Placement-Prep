@@ -69,7 +69,7 @@ sort each relation on join keys and emit matching tuples
 
 3)Hash join
 -> Naive (build hash table on smaller relation which fits in RAM then scan larger table and probe the hash table
--> Grace (when neither has table fits in RAM parition both and write partitions to disk, read matching partitions and hash join each pair)
+-> Grace (when neither has table fits in RAM partition both and write partitions to disk, read matching partitions and hash join each pair)
 
 # Processing Models
 
@@ -88,3 +88,81 @@ projections up
 build plans bottom up
 left deep trees(allows output of each operator to be pipelined into next)
 use DP 
+
+
+# Transactions
+
+Atomicity (all upadtes or nothing)
+Consistency (not violate integrity)
+Isolation (appear to exec one after another)
+Durability (upadtes must persist even after failure)
+
+1)Serial schedule (all ops of a Transaction occurs together then all ops of another Transaction occur)
+2)Concurrent schedule (ops of diff Transactions interleave in execution)
+     2a)Serializable                    2b)non Serializable
+          2aA)Conflict(check for DAG)   2aB)View 
+
+# Recovery 
+
+T1                  T2
+read(A)             
+write(A)            
+                    read(A)
+                    commit 
+read(B)
+abort 
+
+Cannot abort T1 because we cannot undo T2
+This schedule is not recoverable
+
+
+
+T1                  T2
+read(A)             
+write(A)            
+                    read(A)
+read(B)
+commit 
+                    commit 
+
+Tj reads data item written by Ti, then commit of T; must appear before commit of Ti
+if T1 aborts then T2 also aborts 
+
+
+To prevent cascading, we require: a transaction T may only read a data item written by T' after T' has committed.
+
+
+Pessimistic (locks,2PL,Timestamp based)
+Optimistic (OCC,MVCC)
+
+Deadlock prevention: 
+1)pre declaration: Each transaction obtains all the locks it will need before beginning execution.If it cannot obtain them all, it waits without partially holding the set.
+2)Global lock ordering
+
+Deadlock avoidance:
+1)Wait-Die and Wound-Wait
+
+Deadlock detection & recovery 
+constructs wait for graph; if cycle select victim transaction and roll back 
+
+
+@Validation based
+
+Read data and perform updates in temporary local state instead of writing changes directly to the database.
+Check whether the transaction can commit without violating serializability.
+If validation succeeds, publish the updates. If it fails, abort and retry or resolve the conflict.
+
+# Recovery
+
+commit: database creates a commit log record-->commit log record is written to stable storage
+
+     Situation	                                             What happens to T1?
+T1 aborts before committing	                         Rollback(Undo) T1's changes
+T1 crashes before committing	                         Rollback(Undo) T1's changes
+T1 commits, then the system crashes	               Redo T1 changes 
+T1 commits, then someone requests an abort	          Redo T1 changes 
+
+
+Checkpointing ==> output all log records from buffer pool to stable storage; output all modified buffer blocks to disk(so recovery needs to only look at log after checkpoint)
+
+WAL is logging ops before flushing page to disk 
