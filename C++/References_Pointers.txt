@@ -45,7 +45,7 @@ C++ secretly creates a hidden temporary object to hold that value, and the refer
 
 
 A const reference can even bind to a value of a different type, as long as it can be converted:
-cppchar c{ 'a' };
+char c {'a'};
 const int& r2{ c }; // creates a hidden temporary int, initialized from c ('a' = 97)
 std::cout << r2;    // prints 97 (as an int, not as a character!)
 Watch out:since a new temporary is created here, that temporary is now a separate object from the original variable. 

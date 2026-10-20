@@ -1,0 +1,17 @@
+# Dockerfile vs Makefile 
+Dockerfile is a blueprint for building an isolated environment (a container image), while a Makefile is a task runner and build automation tool used to orchestrate sequences of commands
+A Makefile executes commands on your host operating system whereas Dockerfile builds an completely isolated virtual filesystem.
+A Makefile works directly on your hard drive whereas dockerfile creates isolated folder inside the container image
+Docker image contains all modules present makefile will download it on local device 
+
+
+# Kubernetes
+
+platform that automatically deploys, runs, manages, and scales applications inside containers
+Docker helps you build and run containers. Kubernetes manages those containers across a cluster of machines.
+
+1)Pod --> smallest unit Kubernetes schedules onto a worker node. It contains one or more containers.
+2)Service --> helps in communication between diff pods 
+
+# Flink 
+distributed processing framework used to process large amounts of data continuously, in real time
