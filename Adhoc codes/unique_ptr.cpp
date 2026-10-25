@@ -4,9 +4,8 @@ private:
     T* ptr;
 
 public:
-    explicit UniquePtr(T* p = nullptr)
-        : ptr(p) {}
-
+    explicit UniquePtr(T* p = nullptr) : ptr(p) {}
+        
     ~UniquePtr() {
         delete ptr;
     }

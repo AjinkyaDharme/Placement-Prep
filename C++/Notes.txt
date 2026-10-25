@@ -198,7 +198,6 @@ delete is a C++ operator that calls object destructors, while free() is a C stan
 # Explicit keyword 
 
 By default, if a class has a constructor that can be called with a single argument, the C++ compiler treats it as a conversion constructor
-#include <iostream>
 
 class Wallet {
 public:
@@ -286,195 +285,6 @@ p->f(arg)
 
 
 
-
-#include <bits/stdc++.h>
-using namespace std;
-
-class Spell {
-public:
-    virtual ~Spell() {}
-    virtual string revealScrollName() = 0;
-};
-
-class Fireball : public Spell {
-private:
-    int power;
-
-public:
-    Fireball(int power) : power(power) {}
-
-    void revealFirepower() {
-        cout << "Fireball: " << power << endl;
-    }
-
-    string revealScrollName() override {
-        return "Fireball";
-    }
-};
-
-class Frostbite : public Spell {
-private:
-    int power;
-
-public:
-    Frostbite(int power) : power(power) {}
-
-    void revealFrostpower() {
-        cout << "Frostbite: " << power << endl;
-    }
-
-    string revealScrollName() override {
-        return "Frostbite";
-    }
-};
-
-class Thunderstorm : public Spell {
-private:
-    int power;
-
-public:
-    Thunderstorm(int power) : power(power) {}
-
-    void revealThunderpower() {
-        cout << "Thunderstorm: " << power << endl;
-    }
-
-    string revealScrollName() override {
-        return "Thunderstorm";
-    }
-};
-
-class WaterSpell : public Spell {
-private:
-    int power;
-
-public:
-    WaterSpell(int power) : power(power) {}
-
-    void revealWaterpower() {
-        cout << "WaterSpell: " << power << endl;
-    }
-
-    string revealScrollName() override {
-        return "WaterSpell";
-    }
-};
-
-class SpellJournal {
-public:
-    string journal = "AruTaVae";
-};
-
-void counterspell(Spell *spell) {
-
-    // Check whether the spell is Fireball
-    Fireball* fireball = dynamic_cast<Fireball*>(spell);
-
-    if (fireball != nullptr) {
-        fireball->revealFirepower();
-        return;
-    }
-
-    // Check whether the spell is Frostbite
-    Frostbite* frostbite = dynamic_cast<Frostbite*>(spell);
-
-    if (frostbite != nullptr) {
-        frostbite->revealFrostpower();
-        return;
-    }
-
-    // Generic spell
-    string spellName = spell->revealScrollName();
-
-    cout << spellName << endl;
-
-    string journal = "AruTaVae";
-
-    int n = spellName.size();
-    int m = journal.size();
-
-    // LCS DP
-    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
-
-    for (int i = 1; i <= n; i++) {
-        for (int j = 1; j <= m; j++) {
-
-            if (spellName[i - 1] == journal[j - 1]) {
-                dp[i][j] = 1 + dp[i - 1][j - 1];
-            }
-            else {
-                dp[i][j] = max(dp[i - 1][j],
-                               dp[i][j - 1]);
-            }
-        }
-    }
-
-    cout << dp[n][m] << endl;
-}
-
-int main() {
-
-    int T;
-    cin >> T;
-
-    while (T--) {
-
-        string type;
-        int power;
-
-        cin >> type >> power;
-
-        Spell* spell;
-
-        if (type == "fire") {
-            spell = new Fireball(power);
-        }
-        else if (type == "frost") {
-            spell = new Frostbite(power);
-        }
-        else if (type == "water") {
-            spell = new WaterSpell(power);
-        }
-        else if (type == "thunder") {
-            spell = new Thunderstorm(power);
-        }
-
-        counterspell(spell);
-
-        delete spell;
-    }
-
-    return 0;
-}
-
-
-
-
-
-struct Base {
-    virtual void print(int x = 10) {
-        cout << "Base:" << x << endl;
-    }
-};
-
-struct Derived : Base {
-    void print(int x = 20) override {
-        cout << "Derived:" << x << endl;
-    }
-};
-
-int main() {
-    Base* p = new Derived();
-    p->print();
-    delete p;
-    return 0;
-}
-
-Ans=>Derived:10
-p is a Base*, so the default argument x = 10 is chosen at compile time from Base.
-print() is virtual, so the function implementation is chosen at runtime.
-Therefore, Derived::print() executes, but it receives 10.
-
 class Dummy {
     int x, y, z;
 public:
@@ -490,7 +300,7 @@ public:
     }
 
     void print() {
-        std::cout << z << x << y;   // prints z correct value and 2 garbage values
+        std::cout << z << x << y;   
     }
 };
 
@@ -523,10 +333,56 @@ Fix: Buffer(Buffer&&) = default.
 
 When a vector grows it has to relocate its elements. It only uses your move if the move is noexcept. Otherwise it copies, because a throwing move mid-reallocation would leave the vector in a broken state.
 
+# static_cast 
+
+compile-time type conversion
+it will blindly do downcasting so we use dynamic_cast for it 
+
+int x = 10;
+void* p = &x;
+cout << p << '\n';   // Prints an address
+// cout << *p;       // ERROR bcoz we dont know what does p store (an int or double or long)
+
+# dynamic_cast
+
+runtime type conversion , if underlying object is not of req type returns nullptr 
+Base* basePtr1 = new Derived();
+Base* basePtr2 = new AnotherDerived();
+
+// 1. Successful Cast
+Derived* d1 = dynamic_cast<Derived*>(basePtr1);
+if (d1) { 
+    d1->derivedOnlyFunction(); // Safe to use
+}
+
+// 2. Failed Cast
+Derived* d2 = dynamic_cast<Derived*>(basePtr2);
+if (!d2) {
+    std::cout << "Cast failed! basePtr2 is not pointing to a Derived object." << std::endl;
+}
+
 
 # reinterpret_cast
 
 int number=65;
 char* bytePtr = reinterpret_cast<char*>(&number);
 
+// stored as 0x41 0x00 0x00 0x00 (little endian)
+cout<<bytePtr[0];  // prints A 
+cout<<static_cast<int>(bytePtr[0]);  // prints 65 
+
 static_cast cannot convert between unrelated pointer types 
+
+
+int x = 100;
+void* vp = &x;
+unsigned char* p = static_cast<unsigned char*>(vp);
+
+
+to avoid first converting to void* we can directly use reinterpret_cast
+
+
+# unint8_t vs char 
+
+uint8_t is 8 bit unsigned char (0-255)
+char is system dependent (signed or unsigned)

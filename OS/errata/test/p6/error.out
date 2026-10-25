@@ -1,0 +1,2 @@
+trap 14 err 7
+--kill proc

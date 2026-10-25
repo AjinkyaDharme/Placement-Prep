@@ -26,3 +26,18 @@ While letting main() handle std::ofstream cleanup is safe for short scripts, man
 Every time a program opens a file, the OS allocates a small integer entry (the descriptor) to track it.(only 1024 files can be opened at a time)
 
 
+
+int main(){
+
+    ofstream fout("data.txt");
+    fout<<"Hello"<<1<<'\n';
+    fout.close();
+
+    ifstream fin("data.txt");
+    string line;
+    while(getline(fin,line)){
+        cout<<line<<'\n';
+    }
+    fin.close();
+
+}

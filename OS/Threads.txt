@@ -117,7 +117,7 @@ int main() {
 
 # std::condition_variable
 allows running thread to wait on some condition
-acquire mutex using unique_lock (or) lock_guard --> execute wait (wait operation atomically releases mutex & suspend execution of thread) --> when cond var is notified thread is awakened & mutex is atomically reaquired
+acquire mutex using unique_lock --> execute wait (wait operation atomically releases mutex & suspend execution of thread) --> when cond var is notified thread is awakened & mutex is atomically reaquired
 thread should check cond & resume waiting if wakeup is spurious 
 
 condition variable cv;
@@ -187,7 +187,11 @@ sem.release();
 
 Bounded waiting means that after a thread requests entry, there is a finite bound on how many other entries can occur before it gets its turn.
 
-
+void worker(){
+    sem.acquire();
+    // work
+    sem.release();
+}
 
 
 

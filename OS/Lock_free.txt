@@ -1,8 +1,9 @@
 UMA (Uniform Memory Access) gives all processors equal access time to a single shared memory, 
 while NUMA (Non-Uniform Memory Access) assigns local memory to specific processors for faster access with variable latency for remote memory.
 
-instruction scheduling / reordering
-for the current thread, reads and writes can be moved by compiler to avoid pipeline stalls or improve locality
+
+Compiler reordering :: reads and writes can be moved by compiler to avoid pipeline stalls or improve locality
+CPU reordering :: reorders so that if for a instruction data is not present in cache nxt instructions can run
 
 Compiler may reorder/eliminate operations when permitted by lang. rules
 CPU may execute instructions out of order
@@ -23,6 +24,7 @@ Livelock continuously try to backoff and retry so operations are happening there
 
 • Starvation-free: Every thread eventually succeeds.
 • Wait-free: Every thread succeeds in a strict, bounded number of steps
+• Lock-free: The system as a whole is guaranteed to make progress Even if one thread gets delayed, At least some thread keeps making progress. individual threads can suffer from starvation completely avoids mutual exclusion locks. Instead, it uses low-level hardware atomic instructions like Compare-And-Swap (CAS) inside a retry loop. Ex. lock-free stack
 
 mutex: wait + don't consume CPU continuously
 spinlock: wait + actively consume CPU
@@ -46,16 +48,10 @@ It might be cheaper for Thread B to simply spin for a tiny amount of time
 mutex is implemented via hybrid, spin for some time and after that thread is put to sleep
 
 Spinlocks are blocking
-Blocking: A thread might wait indefinitely for another thread, If the thread holding the lock is suspended by the operating system : If the thread holding the lock is suspended by the operating system (e.g., due to a page fault or context switch), all other threads waiting for that lock are completely stalled,  std::mutex
-
-Lock-free: The system as a whole is guaranteed to make progress Even if one thread gets delayed, At least some thread keeps making progress. individual threads can suffer from starvation completely avoids mutual exclusion locks. Instead, it uses low-level hardware atomic instructions like Compare-And-Swap (CAS) inside a retry loop. Ex. lock-free stack
-Wait-free: Every individual operation is guaranteed to finish within a bounded number of steps
+Blocking: A thread might wait indefinitely for another thread, If the thread holding the lock is suspended by the operating system (e.g., due to a page fault or context switch), all other threads waiting for that lock are completely stalled,  std::mutex
 
 
-
-# False Sharing
-
-Readers-Writer lock
+# Readers-Writer lock
 0 or more readers
 OR
 1 writer
@@ -89,9 +85,9 @@ Ans=>Atomics compile down to a single, CPU-level instruction.
 
 # Exchange
 std::atomic<int> counter{0};
-int processed = counter.exchange(0);
+int processed = counter.exchange(1);
 
-read counter and put in processed ; counter=0
+read counter and put in processed ; counter=1
 
 
 # FAA
@@ -127,8 +123,6 @@ if instead std::atomic<int> x{15};
 then x stays 15 & return becomes false & expected becomes 15 
 
     
-
-
 
 
 

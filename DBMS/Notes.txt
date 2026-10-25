@@ -68,8 +68,8 @@ Hash index(point queries), Bitmaps(&,or queries), Bloom filters(existence check)
 sort each relation on join keys and emit matching tuples
 
 3)Hash join
--> Naive (build hash table on smaller relation which fits in RAM then scan larger table and probe the hash table
--> Grace (when neither has table fits in RAM partition both and write partitions to disk, read matching partitions and hash join each pair)
+-> Naive (build hash table on smaller relation which fits in RAM then scan larger table and probe the hash table)
+-> Grace (when neither hash table fits in RAM partition both and write partitions to disk, read matching partitions and hash join each pair)
 
 # Processing Models
 

@@ -1,0 +1,15 @@
+Once execution enters a matching case, it continues into subsequent cases until it encounters a break, a return, or the end of the switch.
+
+int x=2;
+switch(x){
+    case 1:
+        cout<<"one";
+        break;
+    case 2:
+        cout<<"two";
+        break;
+    default:
+        cout<<"default";
+}   
+
+switch case only supports integral types(int, short, char, bool, enum)

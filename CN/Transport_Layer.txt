@@ -10,7 +10,6 @@ Flow control (Window size if size of data the sender of the header can accept in
 Congestion control (Go Back N, Selective Repeat)
 Start with random sequence number and give contiguous number to subsequent bytes
 acknowledgement number sent to sender is 1+last seq number accepted by  it is itself sent in TCP segment
-Seq no. counts bytes
 
 
 A socket address is a unique combination of a transport protocol, an IP address, and a port number.
@@ -55,6 +54,7 @@ This is called Head of line blocking
 
 TCP combines cumulative ACK semantics with selective/out-of-order buffering behavior
 Selective ACKs (SACK): SACK adds a special option field to the TCP header that lists specific ranges (left edge and right edge) of out-of-order or non-contiguous data blocks that the receiver has safely stored
+
 # Flow control
 receiver controlling the sender so that its buffer doesn't overflow. (rwnd)
 

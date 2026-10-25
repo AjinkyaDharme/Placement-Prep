@@ -6,7 +6,7 @@ Stores the actual compiled machine code instructions or binary code executed by 
 Configured as Read-Only to prevent the program from accidentally modifying its own runtime instructions.
 
 2)Initialized Data Segment
-Holds global variables, static variables, and constants that have been explicitly assigned a starting value by the programmer.
+Holds global variables, static variables that have been explicitly assigned a starting value by the programmer.
 Allocated when the program boots up and remains persistent until the entire process terminates.
 
 3)Uninitialized Data Segment (BSS) Block Started by Symbol

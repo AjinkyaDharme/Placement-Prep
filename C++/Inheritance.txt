@@ -20,7 +20,7 @@ private	                    inaccessible	 inaccessible	          inaccessible
 
 
 # Calling Inherited Functions
-If Derived defines a function with the exact same name and parameters as one in Base, 
+If Derived defines a function with the exact same name as one in Base, 
 the Derived version hides the Base version when called through a Derived object
 
 redefining ONE overload hides ALL overloads of that name

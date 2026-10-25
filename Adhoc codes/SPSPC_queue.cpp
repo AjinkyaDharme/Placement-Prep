@@ -1,11 +1,10 @@
 // Thread safe queue implementation using locks
 
 
-using namespace std;
 template <typename T>
 struct DataWrapper{
-    T data{ };
-    bool is_last_chunk{ false };
+    T data{};
+    bool is_last_chunk{false};
 };
 
 template <typename T, typename Callback>

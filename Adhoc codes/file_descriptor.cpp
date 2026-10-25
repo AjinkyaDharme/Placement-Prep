@@ -1,3 +1,6 @@
+#include<bits/stdc++.h>
+using namespace std;
+
 const int MAX_FD = 10;
 
 struct File {

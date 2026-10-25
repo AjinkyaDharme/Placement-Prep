@@ -84,7 +84,7 @@ When you call a virtual function through a base pointer/reference, the compiler 
 Late binding requires one extra level of indirection compared to early binding: 
 instead of jumping directly to a known address, the program must first read an address (from a lookup structure), and only then jump to it.
 
-# Virtal Table 
+# Virtual Table 
 
 1) A virtual table (vtable) per class — a static array, set up once at compile time, 
 containing one entry (a function pointer) for each virtual function that objects of that class can call. 
@@ -112,7 +112,7 @@ pBase->function1();
 Base's vtable has 2 entries: [Base::function1, Base::function2]
 D1's vtable has 2 entries: [D1::function1, Base::function2] (since D1 overrode function1 but not function2)
 
-Steps: (1) follow pBase->__vptr to find the correct vtable (which will be D1's, since that's the actual type of the object), 
+Steps: (1) follow d1Object's __vptr to find the correct vtable (which will be D1's, since that's the actual type of the object), 
        (2) look up the function1 entry in that table, 
        (3) call whatever function pointer is stored there. 
 This is exactly the "extra indirection" cost  3 operations total, versus 1–2 for a normal call.
@@ -137,7 +137,6 @@ protected:
     std::string m_name{};
 public:
     Animal(std::string_view name) : m_name{ name } {}
-    const std::string& getName() const { return m_name; }
     virtual std::string_view speak() const = 0; // every animal MUST define how it speaks
 };
 

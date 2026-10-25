@@ -1,11 +1,12 @@
 C++ 17
 
-1)Static inline in class
-2)shared_mutex
-3)Copy elison
-4)std::variant
-5)std::string_view
-6)structural binding
+1)structural binding
+2)Copy elison
+3)Static inline in class
+4)std::byte 
+5)shared_mutex
+6)std::variant
+7)std::string_view
 
 
 C++ 20 

@@ -32,6 +32,7 @@ public:
 };
 Foo foo{}; // uses default arguments (0, 0)
 
+Value-initialization zero-initializes the object first only when the selected default constructor is not user-provided.
 
 class Foo {
 public:
@@ -39,7 +40,7 @@ public:
     Foo(std::initializer_list<int>) {}
 };
 Foo a;    // Calls Foo()   // Undefined behavior: a is uninitialized
-Foo b{};  // Calls Foo()   b is 0 initialized
+Foo b{};  // Calls Foo()   Undefined behavior: b is uninitialized
 Foo c{1}; // Calls initializer_list constructor
 
 # Members are actually initialized (with their default member initializer, or default initialized if none exists) 
@@ -134,10 +135,6 @@ It means every member function that is used during compile-time evaluation must 
 
 
 every (non-static) member function & constructor secretly receives an extra, hidden parameter: a pointer to the object it was called on, named this.
-
-If we dont have user provided constructor then if we do 
-A a{}; all member variables are initialized to 0
-A a; garbage initialized if explicitly in class body not initialized using {}
 
 
 member functions defined inside the class body are implicitly inline so 

@@ -1,3 +1,6 @@
+#include<bits/stdc++.h>
+using namespace std;
+
 int readers = 0;
 std::mutex readerMutex;
 std::binary_semaphore roomEmpty(1);
