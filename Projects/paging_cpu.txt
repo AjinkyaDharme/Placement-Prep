@@ -1,0 +1,23 @@
+If the free list is empty, the kernel selects a victim page, swaps it out, and retries allocation.
+select victim process having most RSS 
+scans the victim process's page directory and page tables & find page having access_bit(0) user_bit(1) present_bit(1)
+
+offload the page to swap space on disk and update entry of page table to swap slot on disk
+
+Thrashing happens when a workload repeatedly accesses pages that are not resident in RAM, causing frequent disk-to-memory and memory-to-disk transfers. 
+Most execution time can end up spent on page faults and I/O instead of useful computation.
+
+For page-table eviction, the kernel selects the page-table frame from PDE, rather than a data frame from PTE
+so instead of traversing page table we traverse page directory 
+
+How do we locate a swapped-out data page when the page table containing its PTE has also been swapped out?
+
+Suppose a process has 3 page-table pages, and all 3 have been swapped to disk.
+Without lazy restoration When the process resumes, the OS restores all 3 page tables into RAM, even if the process only needs one.
+
+
+
+
+Preemptive scheduling allows the operating system or kernel to forcibly interrupt a running task and switch the CPU to another process or higher-priority task, 
+while cooperative scheduling requires each task to voluntarily yield control back to the scheduler
+

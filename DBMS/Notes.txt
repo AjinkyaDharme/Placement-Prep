@@ -30,9 +30,18 @@ pointer
 if ref. bit = 0, and pint count = 0,
 select the page
 
+Paritioning                                                                     Sharding                                               Replication
+Splits data on 1 server                                                  Splits data across servers                               Copies full data to servers
+You keep everything on Server A but split                           split the Orders table across three separate servers 
+the single Orders table into smaller physical chunks by year.       using Customer_ID as the shard key                                                                      
 
+CDN is a distributed network of servers that caches website content close to users to load pages faster and reduce strain on the main server.
 
 # Indexing
+
+data structure that helps the database find rows without scanning the entire table.
+Indexes consume storage and increase the cost of inserts, updates, and deletes. The best index depends on selectivity, query patterns, ordering, and the database's execution plan.
+
 B-trees(point & range queries)
 Hash index(point queries), Bitmaps(&,or queries), Bloom filters(existence check)
 
@@ -46,7 +55,7 @@ Hash index(point queries), Bitmaps(&,or queries), Bloom filters(existence check)
    Data follows       Data doesn't
    index order        follow index
 
-                    INDEX
+                 INDEX
                    │
           ┌────────┴────────┐
           │                 │
@@ -56,7 +65,8 @@ Hash index(point queries), Bitmaps(&,or queries), Bloom filters(existence check)
      every record       (often page-level)
 
 
-     
+
+
 # Joins
 
 1) Nested Loop Join 
@@ -92,10 +102,10 @@ use DP
 
 # Transactions
 
-Atomicity (all upadtes or nothing)
+Atomicity (all updates or nothing)
 Consistency (not violate integrity)
 Isolation (appear to exec one after another)
-Durability (upadtes must persist even after failure)
+Durability (updates must persist even after failure)
 
 1)Serial schedule (all ops of a Transaction occurs together then all ops of another Transaction occur)
 2)Concurrent schedule (ops of diff Transactions interleave in execution)

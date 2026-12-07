@@ -1,0 +1,15 @@
+Implemented order-feed analytics
+
+1)Maintain the latest buy and sell values for each stock, periodically generating sorted snapshots.
+2)Calculate statistics for each stock: minimum sell price, maximum buy price, and average order price.
+
+Instead of storing each order as a large object, the input stores each order in a compressed 64-bit integer
+
+Why bit stuffing?
+some protocols use unique bit pattern to mark begin and end of frame so to separate payload from being mistaken as it we add 0 after 5 consecutive 1's 
+
+Branch prediction hint about unstuffing
+A CPU executes instructions very quickly using a pipeline. When it encounters an if-else condition, it needs to decide which instructions to execute next.
+The CPU doesn't want to wait for the condition to finish evaluating. So it predicts which branch will execute and starts executing instructions from that path.
+
+Avoid locking by using thread local aggregation and final common merge 

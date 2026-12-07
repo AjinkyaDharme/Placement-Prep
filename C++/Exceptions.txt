@@ -1,0 +1,20 @@
+An exception is a special type of signal or object generated at runtime to indicate that a critical, unexpected event has disrupted the normal flow of your program's instructions.
+
+Exception handling in C++ is a built-in mechanism used to detect, transmit, and process runtime errors or abnormal conditions without crashing the program
+
+
+std::bad_alloc	    Thrown by new if memory allocation fails.
+std::out_of_range	Thrown by methods like std::vector::at() when accessing invalid indexes.
+std::runtime_error	Generic errors detectable only during runtime execution.
+
+
+
+try{
+
+}
+catch(Exception& e){
+
+}
+catch(...){
+    
+}

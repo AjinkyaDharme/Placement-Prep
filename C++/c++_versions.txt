@@ -11,7 +11,7 @@ C++ 17
 
 C++ 20 
 
-1)Couroutines
+1)Coroutines
 3)jthread
 4)semaphores
 5)consteval
@@ -20,11 +20,11 @@ C++ 20
 C++ 23
 
 std::expected<T,E>
-
+auto parameters
 
 
 c++26
 
 1)std::hive
-2)std::simd
+2)std::simd  (large cpu registers which can execute a single instruction in single clock cycle)
 3)std::linalg

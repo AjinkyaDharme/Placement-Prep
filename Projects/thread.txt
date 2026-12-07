@@ -1,0 +1,6 @@
+In fork(), the child continues executing from where the parent called fork().
+The parent and child have isolated address spaces. Any changes the child makes to variables, arrays, or dynamically allocated memory exist only within the child's context and will never alter the parent’s state.
+
+
+But in clone(), we want the child to start executing a new function.
+

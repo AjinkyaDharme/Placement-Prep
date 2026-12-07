@@ -1,7 +1,8 @@
 # byte-addressable===>Each individual byte in memory has its own unique address.
 So if a system has 32-bit address space & Byte-addressable memory then it can address:(2^32)bytes of memory=4GB
-
 Data is stored in Little Endian format
+Endianness determines the byte order within each multi-byte numeric field. It does not change the order of fields in the struct or reverse arrays of characters.
+
 # word addressable 
 Address 1000 refers to bytes 0–3
 Address 1001 refers to bytes 4–7

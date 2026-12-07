@@ -9,15 +9,13 @@ Error control using checksum
 Flow control (Window size if size of data the sender of the header can accept in its Buffer)
 Congestion control (Go Back N, Selective Repeat)
 Start with random sequence number and give contiguous number to subsequent bytes
-acknowledgement number sent to sender is 1+last seq number accepted by  it is itself sent in TCP segment
+acknowledgement number sent to sender is 1+last seq number accepted by it is itself sent in TCP segment
 
-
+    
 A socket address is a unique combination of a transport protocol, an IP address, and a port number.
 
-Hlen is header length (HLEN*4)
-SYN flag is set to 1 in first msg and FIN flag is set to 1 in final termination msg
-MSS is the maximum segment size that can be sent at a time
-MSS specifies the maximum amount of TCP payload data that can be carried in one TCP segment.
+MSS specifies the maximum amount of TCP payload data that can be carried in one TCP segment.(Transport layer)
+MTU includes payload + TCP + IP headers (Link layer, Network layer)
 
 SYN       → consumes 1 seq number
 Data      → consumes number of bytes
@@ -71,7 +69,7 @@ $$ Loss based
 $$ Delay based (Is the RTT increasing)
     Vegas (based on RTTmeasured)
     ECN (explicit congestion notif, routers participate)
-    RED (random ealry detection, routers probabilsitcally marks pkts as queue increases)
+    RED (random early detection, routers probabilsitcally marks pkts as queue increases)
 
 
 

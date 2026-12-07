@@ -1,3 +1,6 @@
+Function overloading allows multiple functions in the same scope to share the same name
+form of compile-time polymorphism, meaning the C++ compiler decides exactly which function to execute at the time of compilation based on the arguments provided.
+
 1)Number of parameters
 2)Type of parameters
 
@@ -5,6 +8,18 @@ NOT
 1)typedef/type aliases
 2)const keyword in parameter
 3)return type
+
+class MyClass {
+    void foo();       // preferrably called for non-const MyClass objects
+    void foo() const; // preferrably called for const MyClass objects
+};
+
+void process(int* p);       // Non-const pointer to int
+void process(const int* p); // Pointer to const int (distinct overload)
+
+void print(int x);       // Same signature
+void print(const int x); // Error: redeclaration, not an overload
+
 
 the compiler renames ("mangles") each overloaded function into a unique internal name based on things like parameter count/type, 
 so the linker has distinct names to work with, even though your source code uses the same name for all of them.

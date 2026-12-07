@@ -1,0 +1,41 @@
+Java handled the Android application layer, while C++ handled native processing and integration with the inference backend.
+
+Model initialization may involve loading model files, allocating buffers, initializing the inference runtime, and preparing hardware resources.
+
+
+std::atomic<bool> processing{false};
+
+void onFrame(Frame frame) {
+    bool expected = false;
+
+    if (!processing.compare_exchange_strong(expected, true)) {
+        return; // Another frame is already being processed.
+    }
+
+    processFrame(frame);
+
+    processing.store(false);
+}
+
+
+
+Android application runs an ML model to process camera frames. That model might need several resources:
+- A loaded neural network model.
+- An inference session created by the SDK.
+- Memory buffers for input images and output tensors.
+- A handle to a CPU, GPU, or DSP execution context.
+- Temporary resources used during inference.
+
+
+CPU -> Receive frames, handle Android callbacks, suggested angle logic
+GPU -> Matrix multiplication, Neural-network layers, Image filtering and transformations
+DSP -> Digital filters and signal transforms.
+
+
+
+
+
+
+
+
+

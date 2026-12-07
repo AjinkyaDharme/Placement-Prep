@@ -48,7 +48,56 @@ normally, the managed object and its control block require two separate memory a
 
 
 
+# Weak ptr 
+
+$$ Circular reference 
+
+struct B;  // Forward declaration
+
+struct A {
+    shared_ptr<B> b;
+
+    A()  { cout << "A created\n"; }
+    ~A() { cout << "A destroyed\n"; }
+};
+
+struct B {
+    shared_ptr<A> a;
+
+    B()  { cout << "B created\n"; }
+    ~B() { cout << "B destroyed\n"; }
+};
+
+int main() {
+    auto a = make_shared<A>();
+    auto b = make_shared<B>();
+
+    a->b = b;  // A owns B
+    b->a = a;  // B owns A
+
+    cout << "A count: " << a.use_count() << '\n';           //2
+    cout << "B count: " << b.use_count() << '\n';           //2
+}
 
 
+weak_ptr lets you observe an object managed by shared_ptr without owning it
 
+FIX::
+struct A {
+    shared_ptr<B> b;
 
+    A()  { cout << "A created\n"; }
+    ~A() { cout << "A destroyed\n"; }
+};
+
+struct B {
+    weak_ptr<A> a;  // Changed from shared_ptr to weak_ptr
+
+    B()  { cout << "B created\n"; }
+    ~B() { cout << "B destroyed\n"; }
+};
+
+when main() ends:
+1. Local a is destroyed. A's strong count drops from 1 to 0, so A is destroyed.
+2. A's member b is destroyed as part of A's destruction. B's strong count drops from 2 to 1.
+3. Local b is destroyed. B's count drops from 1 to 0, so B is destroyed.

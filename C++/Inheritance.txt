@@ -92,7 +92,7 @@ d.getValue(); // ❌ compile error
           Copier
 
 Copier object ends up containing two separate copies of PoweredDevice
-if you try to access a PoweredDevice member through a Copier (which copy would it mean?).
+if you try to access a PoweredDevice member through a Copier (which copy would it mean?).(compiler error)
 
 # Virtal inheritance
 

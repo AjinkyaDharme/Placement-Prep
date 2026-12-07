@@ -1,0 +1,51 @@
+string s = "Alice 25 89.5";
+stringstream ss(s);
+
+string name;
+int age;
+double marks;
+
+ss >> name >> age >> marks;
+
+cout << name << "\n";
+cout << age << "\n";
+cout << marks << "\n";
+
+
+
+
+
+string s = "apple,banana,mango";
+stringstream ss(s);
+
+string word;
+while (getline(ss, word, ',')) {
+    cout << word << "\n";
+}
+
+
+
+string s = "A6BB0A";  // string s = "0xA60xBB0x0A";
+
+for (int i = 0; i < s.size(); i += 2) {
+    string part = s.substr(i, 2);
+    // string part = s.substr(i, 4);
+
+    int x;
+    stringstream ss(part);
+    ss >> hex >> x;
+
+    cout << x << " ";
+}
+
+
+
+string s = "0xA60xBB0x0A";
+
+for (int i = 0; i < s.size(); i += 4) {
+    string part = s.substr(i, 4);
+
+    int x = stoi(part, nullptr, 16);
+
+    cout << x << " ";
+}

@@ -5,11 +5,11 @@ template<typename T>
 class Vector{
     public:
         T* data;
-        int size;
-        int cap;
+        size_t size;
+        size_t cap;
 
         void resize(){
-            int new_cap=(cap==0)?1:2*cap;
+            size_t new_cap=(cap==0)?1:2*cap;
             T* new_data= new T[new_cap];
             for(int i=0;i<size;i++){
                 new_data[i]=data[i];
@@ -74,7 +74,7 @@ class Vector{
             return *this;
         }
 
-        void push_back(T& ele){
+        void push_back(const T& ele){
             if(size==cap) resize();
             data[size++]=ele;
         }
@@ -85,7 +85,7 @@ class Vector{
                 resize();
                 data[size++]=std::move(ele);
             }
-            else data[size++]=ele;
+            else data[size++]=std::move(ele);
         }
 
         void pop_back(){

@@ -51,10 +51,12 @@ When the hardware finishes, it sends an electrical signal called an interrupt to
 
 
 Process Scheduling
-Definition: The operating system decides which program gets loaded into memory and gets access to the CPU.Memory Boundary: Each process gets its own private virtual memory space, page tables, and file descriptors.Context Switch: High cost. The CPU must flush caches and swap out entire memory maps to load a new process.
+Definition: The operating system decides which program gets loaded into memory and gets access to the CPU.
+Memory Boundary: Each process gets its own private virtual memory space, page tables, and file descriptors.Context Switch: High cost. The CPU must flush caches and swap out entire memory maps to load a new process.
 
 Thread Scheduling
-Definition: The operating system decides which specific path of execution inside a process gets CPU time next.Memory Boundary: Threads share the exact same memory space, code, and resources of their parent process.Context Switch: Low cost. The CPU only needs to swap out registers and stack pointers, keeping the memory map intact.
+Definition: The operating system decides which specific path of execution inside a process gets CPU time next.Memory Boundary: Threads share the exact same memory space, code, and resources of their parent process.
+Context Switch: Low cost. The CPU only needs to swap out registers and stack pointers, keeping the memory map intact.
 
 
 ###### >>>APIC

@@ -77,6 +77,7 @@ Physical address          I/O port
    ↓         ↓              Device
   RAM       MMIO
 
+MMIO is method that lets CPU communicate with hardware devices by placing their registers in main memory space 
 
 Physical address space
 0 GB

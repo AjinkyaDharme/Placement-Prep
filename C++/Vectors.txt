@@ -17,8 +17,8 @@ v.emplace_back(1, "Alice");
 
 push_back() inserts an existing object into a container, while emplace_back() constructs the object directly in the container using the provided constructor arguments.
 
-reserve(n): Changes only capacity to at least n. Size remains unchanged. 
-resize(n): Changes size to n. Fills new slots with zero/default values. Capacity unchanged
-assign(n, val): Changes size to n AND fills every single slot with val. Capacity unchanged
+reserve(n): Changes only capacity to n. Size remains unchanged. 
+resize(n,0/d): Changes size to n. Fills new slots with zero/default values. 
+assign(n, val): Changes size to n AND fills every single slot with val. 
 
 resize() modifies the vector while preserving existing data, whereas assign() completely wipes out the old data and overwrites the entire vector.

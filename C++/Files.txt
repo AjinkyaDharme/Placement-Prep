@@ -1,5 +1,6 @@
 ODR can result in linker error if violated
 
+namespace: region that provides distinct scope to variables,funcs,classes.
 
 the compiler compiles each file individually. It does not know about the contents of other code files, 
 or remember anything it has seen from previously compiled code files

@@ -1,0 +1,11 @@
+Logical ports allow a single hardware device with a single IP address to run many network-dependent applications concurrently
+When a device receives data packets from the internet, the operating system looks at the destination port number to route the data to the appropriate program
+
+HTTP is stateless because the server does not store session information from previous requests, so every request is processed independently.
+but web applications build stateful features using 1) Cookies and session IDs 2) Authentication tokens 
+
+
+Microservices-->Large tech companies split their backend software into dozens of smaller programs
+These programs talk to each other using internal REST APIs inside private cloud networks
+REST API are set of rules that lets two software programs talk to each other over the internet.
+

@@ -1,0 +1,10 @@
+Idle cycles are CPU cycles during which a processor cannot make useful progress on the instruction or operation it needs to perform. 
+In cache coherence these often occur when a core must wait for data to arrive or for another core to release a cache line.
+
+Traffic is communication between cores and caches needed to maintain a consistent view of shared memory.
+Ex. Invalidation msgs, read requests, cache line transfers 
+
+Modified -> This cache line contains changed data relative to main memory 
+Exclusive -> Only this cache line has data and it is consistent with main memory 
+Shared -> Many cores has correct data which mathces main memory 
+Invalid -> This cache line has stale data 
