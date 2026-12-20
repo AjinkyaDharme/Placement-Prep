@@ -292,4 +292,4 @@ Be prepared to discuss the projects on your resume in depth, including your cont
 
 ## Other Very Useful Resource
 
-In my experience, **GetCracked is the Gold standard for quant development preparation**. It has interview questions from quant firms as well as practical CS implementation exercises. I found it especially helpful for understanding how code behaves in real systems. It also has dedicated tracks for trading and FPGA roles.
+In my experience, **GetCracked.io is the Gold standard for quant development preparation**. It has interview questions from quant firms as well as practical CS implementation exercises. I found it especially helpful for understanding how code behaves in real systems. It also has dedicated tracks for trading and FPGA roles.
